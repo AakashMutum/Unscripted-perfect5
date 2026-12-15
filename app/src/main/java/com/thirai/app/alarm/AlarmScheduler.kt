@@ -67,6 +67,12 @@ class AlarmScheduler(context: Context) {
         // 2. Close windows that have run out.
         for (l in db.logs().pending()) if (now - l.scheduledAt >= Schedule.WINDOW_MS && db.logs().close(l.id, LogStatus.MISSED, now) > 0)
             db.doses().get(l.doseId)?.let { onMissed(it, l.scheduledAt, l.simulated) }
+        // A long course about to run out is raised once per dose; a refill visit sends new doses and starts again.
+        for (d in active) if (!state.getBoolean("refill-${d.id}", false) && Refill.dueSoon(d.startAt, d.durationDays, now, zone)) {
+            val p = db.patients().get(d.patientId) ?: continue
+            state.edit().putBoolean("refill-${d.id}", true).apply()
+            repo.raise(p, Issue.REFILL_DUE, d.drugName)
+        }
 
         // 3. Show what is due.
         val due = due(now)

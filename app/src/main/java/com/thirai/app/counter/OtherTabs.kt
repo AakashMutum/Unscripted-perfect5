@@ -60,6 +60,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thirai.app.alarm.Refill
 import com.thirai.app.data.Dose
 import com.thirai.app.data.DoseLog
 import com.thirai.app.data.Issue
@@ -101,6 +102,10 @@ fun AttentionTab(vm: CounterViewModel) {
                         if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Text("${a.detail} · ${stamp(a.createdAt)}" + if (a.simulated) " · " + tr("simulated", "மாதிரி") else "", color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+                if (a.issue == Issue.REFILL_DUE && !a.simulated) doses.firstOrNull { it.patientId == a.patientId && it.drugName == a.detail }?.let { d ->
+                    val left = Refill.daysLeft(d.startAt, d.durationDays, System.currentTimeMillis(), ZoneId.systemDefault())
+                    Text(if (left <= 0) tr("Runs out today", "இன்று தீர்ந்துவிடும்") else tr("Refill in $left days", "$left நாளில் தீரும்"), color = Ink.AmberDeep, style = MaterialTheme.typography.titleSmall)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (a.issue != Issue.SOS && a.patientId != 0L) Secondary(tr("Open plan", "திட்டத்தைத் திற"), Modifier.weight(1f)) { vm.openRefill(a.patientId) }
                     Secondary(tr("Mark handled", "முடிந்தது"), Modifier.weight(1f)) { vm.resolve(a.id) }

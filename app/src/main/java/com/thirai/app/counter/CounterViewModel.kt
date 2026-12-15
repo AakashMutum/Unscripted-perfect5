@@ -518,6 +518,14 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         fireCountdown = System.currentTimeMillis() + 5000
     }
 
+    /** Raises a refill alert on the demo plan now, instead of waiting for the last three days of a 30-day course. */
+    fun simulateRefillDue() = work("Raising a refill alert", "மருந்து தீரும் எச்சரிக்கை") {
+        val p = seeder.ensureActive()
+        val d = repo.db.doses().activeFor(p.id).first()
+        repo.raise(repo.db.patients().get(p.id) ?: p, Issue.REFILL_DUE, d.drugName, simulated = true)
+        tab = Tab.ATTENTION
+    }
+
     fun simulateMisses() = work("Adding a week of sample doses", "மாதிரி வாரம் சேர்க்கப்படுகிறது") { seeder.simulateTwoMisses(); tab = Tab.ATTENTION }
 
     /** Adds a second brand of a drug already in the plan, to show the duplicate-salt block. */

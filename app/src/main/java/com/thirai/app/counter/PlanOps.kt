@@ -101,6 +101,7 @@ class PlanOps(private val context: Context) {
         val at = System.currentTimeMillis()
         db.attention().resolveAll(pid, Issue.REFILL_GUARD, at)
         db.attention().resolveAll(pid, Issue.TEACH_BACK, at)
+        db.attention().resolveAll(pid, Issue.REFILL_DUE, at)
         lines.filter { it.teachBack == TeachBack.VOICE_LED }.forEach { repo.raise(saved, Issue.TEACH_BACK, it.drug!!.name) }
         repo.audit(Actor.PHARMACIST, "PLAN_SENT", "patient" to pid, "lines" to lines.size, "seconds" to seconds, "language" to lang.code, "voice" to clips.map { it.source }.distinct().joinToString(),
             "plan" to lines.joinToString(" | ") { "${it.drug!!.name} x${it.count} ${it.slot} ${it.meal} ${it.freq} ${it.days}d" })

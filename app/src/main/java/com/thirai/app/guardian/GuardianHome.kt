@@ -31,6 +31,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.thirai.app.alarm.Refill
 import com.thirai.app.alarm.Schedule
 import com.thirai.app.auth.AuthViewModel
 import com.thirai.app.auth.Header
@@ -116,6 +117,20 @@ fun GuardianHome(account: Account, auth: AuthViewModel, lang: String, setLanguag
                             else -> Tag(tr("Later", "பின்னர்"), Tone.PLAIN)
                         }
                     }
+                }
+            }
+        }
+
+        if (doses.isNotEmpty()) Card {
+            Section(tr("Tablets left", "மீதமுள்ள மாத்திரை"))
+            val zone = ZoneId.systemDefault(); val now = System.currentTimeMillis()
+            doses.sortedBy { Refill.daysLeft(it.startAt, it.durationDays, now, zone) }.forEach { d ->
+                val left = Refill.daysLeft(d.startAt, d.durationDays, now, zone)
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    BadgeIcon(d.badge, 28.dp)
+                    Text(d.drugName, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Tag(if (left <= 0) tr("Runs out today", "இன்று தீர்ந்துவிடும்") else tr("$left days left", "$left நாள் மீதம்"),
+                        if (Refill.dueSoon(d.startAt, d.durationDays, now, zone)) Tone.AMBER else Tone.PLAIN)
                 }
             }
         }

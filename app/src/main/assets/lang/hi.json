@@ -344,6 +344,12 @@
     "Plays after the picture's sentence, every time.": "हर बार तस्वीर वाले वाक्य के बाद बजेगा।",
     "Record a note in your voice": "अपनी आवाज़ में संदेश रिकॉर्ड करें",
     "Stop recording (${VoiceNote.MAX_MS / 1000 - seconds} s left)": "रिकॉर्डिंग रोकें (${VoiceNote.MAX_MS / 1000 - seconds} सेकंड बाकी)",
-    "The microphone could not be used.": "माइक्रोफ़ोन इस्तेमाल नहीं हो सका।"
+    "The microphone could not be used.": "माइक्रोफ़ोन इस्तेमाल नहीं हो सका।",
+    "$left days left": "$left दिन बाकी",
+    "Refill in $left days": "$left दिन में दवा खत्म",
+    "Runs out today": "आज खत्म हो जाएगी",
+    "Simulate a medicine running out": "दवा खत्म होने का नमूना",
+    "Tablets left": "बची हुई गोलियाँ",
+    "Raising a refill alert": "दवा खत्म होने की सूचना बन रही है"
   }
 }

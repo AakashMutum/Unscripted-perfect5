@@ -200,6 +200,7 @@ private fun StageSheet(vm: CounterViewModel, close: () -> Unit) = ModalBottomShe
         }
         Secondary(tr("Simulate 2 missed doses", "2 தவறிய வேளைகள்"), Modifier.fillMaxWidth()) { close(); vm.simulateMisses() }
         Secondary(tr("Simulate refill look-change", "மாத்திரை தோற்ற மாற்றம்"), Modifier.fillMaxWidth()) { close(); vm.simulateRefill() }
+        Secondary(tr("Simulate a medicine running out", "மருந்து தீர்வதைக் காட்டு"), Modifier.fillMaxWidth()) { close(); vm.simulateRefillDue() }
         Secondary(tr("Add a duplicate brand", "அதே மருந்து, வேறு பிராண்ட்"), Modifier.fillMaxWidth(), enabled = vm.draft.lines.any { it.drug != null }) { close(); vm.addDuplicate() }
     }
 }
