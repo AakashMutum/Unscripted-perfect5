@@ -2,7 +2,15 @@
 
 The prescription becomes the lock screen. A native Android app (Kotlin, Compose, Room, CameraX, OkHttp) with two sides: a bilingual pharmacist counter and a patient lock screen with no words.
 
-**Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it. Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+**Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF.svg" alt="Kotlin 2.1">
+  <img src="https://img.shields.io/badge/minSdk-26-3DDC84.svg" alt="minSdk 26">
+</p>
+
+> More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
 
 ## Who uses it
 
@@ -74,9 +82,15 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-- Not yet verified on this branch: the build, the unit tests in `app/src/test/java/com/thirai/app/RolesAndUploadTest.kt` and a run on a phone. They have to be run before merging (`./gradlew :app:testDebugUnitTest :app:assembleRelease`). The exported Room schema `2.json` is produced by that build and must be committed.
+Verified on commit `f65fd61`:
+
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 20 of 20 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5) and `assembleDebug` succeeded.
+
+Not verified:
+
+- Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
+- `./gradlew :app:connectedDebugAndroidTest` was not run.
 - The guardian alert is posted on the phone the app runs on. Nothing is sent to another phone.
-- No LICENSE file yet. TODO: choose one.
 
 ## Limits to know
 
@@ -90,4 +104,4 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 - A dose counts as missed two hours after its time.
 - The shipped Tamil clips were made with the macOS "Vani" voice, for demo use. Replace them (`app/src/main/res/raw`) before any commercial release.
 
-The font is Mukta Malar, under the SIL Open Font License (`licenses/`).
+The code is under the MIT licence ([`LICENSE`](LICENSE)). The font is Mukta Malar, under the SIL Open Font License (`licenses/`).

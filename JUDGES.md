@@ -6,7 +6,7 @@
 | Author | Aakash Singh Mutum |
 | Track | Unscripted Healthtech Buildathon 2026, Track 02: Care for Patients Who Can't Read |
 | Repository | https://github.com/AakashMutum/Unscripted-perfect5 |
-| Licence | TODO: not chosen yet |
+| Licence | MIT ([`LICENSE`](LICENSE)) |
 | Platform | Native Android (Kotlin, Compose, Room), minSdk 26, one phone, no server |
 
 **One line:** a pharmacist turns a prescription (photo or spreadsheet) into a plan of pictures, colours, sounds and Tamil voice that opens on the patient's lock screen at each dose, with no text on the patient side, and a guardian is told when doses are missed.
@@ -27,4 +27,4 @@ TODO: replace the headings below with the official criteria and weights.
 | Use of AI | Gemini reads prescriptions twice, counts the bag and gives a second Mirror Check opinion; without a key the app works by hand and with the on-device reader | `ai/GeminiService.kt` | Build without keys and run the stage script |
 | Docs and reproducibility | Run steps, stage script, architecture diagrams | `README.md`, `docs/ARCHITECTURE.md` | `./gradlew :app:assembleRelease` |
 
-Not verified on this branch yet: see "Verified and not covered" in `README.md`.
+Verified: 20 of 20 unit tests and `assembleDebug` on commit `f65fd61`. Not verified on a phone: see "Verified and not covered" in `README.md` and [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md).
