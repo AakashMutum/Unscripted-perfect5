@@ -15,6 +15,17 @@ The picture on the lock screen is built from a photo of the patient's real table
   <img src="https://img.shields.io/badge/minSdk-26-3DDC84.svg" alt="minSdk 26">
 </p>
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-welcome.jpg" width="200" alt="Welcome: who is using the phone">
+  <img src="docs/screenshots/02-capture-upload.jpg" width="200" alt="Pharmacist: photograph or upload a prescription">
+  <img src="docs/screenshots/05-what-the-patient-sees.jpg" width="200" alt="What the patient sees">
+  <img src="docs/screenshots/06-guardian-home.jpg" width="200" alt="Guardian home: tablets left and the week">
+</p>
+
+Left to right: the welcome screen, the pharmacist's capture screen, the patient preview with the phone checklist, and the guardian's home.
+
 > More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
 
 ## Who uses it

@@ -2,6 +2,13 @@
 
 THIRAI ships with Tamil and Hindi. Every language is one JSON file in `app/src/main/assets/lang/`. The app loads every file in that folder at start, so a new language needs no code change to appear in the counter's language switch and in the patient's language chips.
 
+<p align="center">
+  <img src="screenshots/03-counter-hindi.jpg" width="200" alt="The counter in Hindi">
+  <img src="screenshots/04-counter-tamil.jpg" width="200" alt="The counter in Tamil">
+</p>
+
+The same counter screen in Hindi and in Tamil, switched from the top bar.
+
 ## Steps
 
 1. Copy `app/src/main/assets/lang/hi.json` to a new file named after the language code, for example `te.json` for Telugu.
