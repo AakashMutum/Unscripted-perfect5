@@ -87,9 +87,9 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-Verified on commit `f65fd61`:
+Verified on the branch head after the queue rename fix:
 
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 20 of 20 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5) and `assembleDebug` succeeded.
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 22 of 22 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5, `MealGateTest` 2) and `assembleDebug` succeeded.
 
 Not verified:
 

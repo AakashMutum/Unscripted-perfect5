@@ -27,4 +27,4 @@ The project's own map from each area to its claim, the code that backs it and ho
 | Use of AI | Gemini reads prescriptions twice, counts the bag and gives a second Mirror Check opinion; without a key the app works by hand and with the on-device reader | `ai/GeminiService.kt` | Build without keys and run the stage script |
 | Docs and reproducibility | Run steps, stage script, architecture diagrams; CI runs the unit tests and the debug build on every push | `README.md`, `docs/ARCHITECTURE.md`, `.github/workflows/ci.yml` | `./gradlew :app:testDebugUnitTest :app:assembleDebug`, or the Actions tab |
 
-Verified: 20 of 20 unit tests and `assembleDebug` on commit `f65fd61`. Not verified on a phone: see "Verified and not covered" in `README.md` and [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md).
+Verified: 22 of 22 unit tests (`SafetyTest` 15, `RolesAndUploadTest` 5, `MealGateTest` 2) and `assembleDebug` on the branch head after the queue rename fix. Not verified on a phone: see "Verified and not covered" in `README.md` and [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md).
