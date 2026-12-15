@@ -25,7 +25,7 @@ enum class Actor { AI, PHARMACIST, PATIENT, SYSTEM, GUARDIAN }
 enum class Role { PHARMACIST, GUARDIAN }
 
 /** A person who signs in. The patient never does. Only the salted PBKDF2 hash of the PIN is kept. */
-@Entity(tableName = "account", indices = [Index("patientId")])
+@Entity(tableName = "account", indices = [Index("patientId"), Index(value = ["username"], unique = true)])
 data class Account(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val role: Role,
@@ -35,7 +35,12 @@ data class Account(
     val pinSalt: String,
     /** Set for guardians: the one patient they look after. */
     val patientId: Long? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** What the person types to sign in: lowercase, unique on this phone. */
+    @ColumnInfo(defaultValue = "") val username: String = "",
+    /** Pharmacists only: the pharmacy and its area, shown on every plan they issue. */
+    @ColumnInfo(defaultValue = "") val pharmacy: String = "",
+    @ColumnInfo(defaultValue = "") val area: String = ""
 )
 
 @Entity(tableName = "patient")
@@ -77,7 +82,9 @@ data class Dose(
     val startAt: Long,
     val active: Boolean = true,
     /** Optional short recording by the pharmacist, played after the fixed sentence. Empty when there is none. */
-    @ColumnInfo(defaultValue = "") val voiceNote: String = ""
+    @ColumnInfo(defaultValue = "") val voiceNote: String = "",
+    /** Account id of the pharmacist who sent this plan; 0 for plans sent before accounts had usernames. */
+    @ColumnInfo(defaultValue = "0") val issuedBy: Long = 0
 )
 
 @Entity(tableName = "dose_log", indices = [Index(value = ["doseId", "scheduledAt"], unique = true), Index("patientId")])
