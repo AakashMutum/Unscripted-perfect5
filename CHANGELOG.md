@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- App screenshots in the README and in `docs/ADDING_A_LANGUAGE.md` (`docs/screenshots/`).
+- The idea submission deck (`docs/THIRAI_Idea_Submission.pptx`).
+
 ## 1.1.0
 
 ### Added
