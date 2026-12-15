@@ -1,0 +1,1495 @@
+{
+ "notice": "Prototype catalogue. A registered pharmacist must review it before clinical use. NSQ entries are samples.",
+ "drugs": [
+  {
+   "id": "glimepiride_1",
+   "name": "Glimepiride 1 mg",
+   "salts": [
+    "glimepiride"
+   ],
+   "strength": 1,
+   "aliases": [
+    "glimepiride",
+    "glimi",
+    "glimy",
+    "amaryl",
+    "glimisave",
+    "glimestar"
+   ],
+   "color": "#F3EFE3",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "glimepiride_2",
+   "name": "Glimepiride 2 mg",
+   "salts": [
+    "glimepiride"
+   ],
+   "strength": 2,
+   "aliases": [
+    "glimepiride",
+    "glimi",
+    "glimy",
+    "amaryl",
+    "glimisave",
+    "glimestar"
+   ],
+   "color": "#D8E6C9",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metformin_500",
+   "name": "Metformin 500 mg",
+   "salts": [
+    "metformin"
+   ],
+   "strength": 500,
+   "aliases": [
+    "metformin",
+    "glycomet",
+    "glyciphage",
+    "metfor",
+    "okamet",
+    "gluformin"
+   ],
+   "color": "#F2A9BF",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metformin_850",
+   "name": "Metformin 850 mg",
+   "salts": [
+    "metformin"
+   ],
+   "strength": 850,
+   "aliases": [
+    "metformin",
+    "glycomet",
+    "glyciphage",
+    "metfor",
+    "okamet",
+    "gluformin"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metformin_1000",
+   "name": "Metformin 1000 mg",
+   "salts": [
+    "metformin"
+   ],
+   "strength": 1000,
+   "aliases": [
+    "metformin",
+    "glycomet",
+    "glyciphage",
+    "metfor",
+    "okamet",
+    "gluformin"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "glim_met_1",
+   "name": "Glimepiride 1 mg + Metformin 500 mg",
+   "salts": [
+    "glimepiride",
+    "metformin"
+   ],
+   "strength": 1,
+   "aliases": [
+    "glycomet gp",
+    "gluconorm g",
+    "glimisave m",
+    "amaryl m"
+   ],
+   "color": "#F0D9A8",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "glim_met_2",
+   "name": "Glimepiride 2 mg + Metformin 500 mg",
+   "salts": [
+    "glimepiride",
+    "metformin"
+   ],
+   "strength": 2,
+   "aliases": [
+    "glycomet gp",
+    "gluconorm g",
+    "glimisave m",
+    "amaryl m"
+   ],
+   "color": "#F0D9A8",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "telmisartan_40",
+   "name": "Telmisartan 40 mg",
+   "salts": [
+    "telmisartan"
+   ],
+   "strength": 40,
+   "aliases": [
+    "telmisartan",
+    "telma",
+    "tazloc",
+    "telmikind",
+    "telvas",
+    "cresar"
+   ],
+   "color": "#F7F5F0",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "telmisartan_80",
+   "name": "Telmisartan 80 mg",
+   "salts": [
+    "telmisartan"
+   ],
+   "strength": 80,
+   "aliases": [
+    "telmisartan",
+    "telma",
+    "tazloc",
+    "telmikind",
+    "telvas",
+    "cresar"
+   ],
+   "color": "#F7F5F0",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "telma_am",
+   "name": "Telmisartan 40 mg + Amlodipine 5 mg",
+   "salts": [
+    "telmisartan",
+    "amlodipine"
+   ],
+   "strength": 40,
+   "aliases": [
+    "telma am",
+    "tazloc am",
+    "telmikind am"
+   ],
+   "color": "#F3D9C2",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "telma_h",
+   "name": "Telmisartan 40 mg + Hydrochlorothiazide 12.5 mg",
+   "salts": [
+    "telmisartan",
+    "hydrochlorothiazide"
+   ],
+   "strength": 40,
+   "aliases": [
+    "telma h",
+    "tazloc h",
+    "telmikind h"
+   ],
+   "color": "#F2C9C9",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "amlodipine_2_5",
+   "name": "Amlodipine 2.5 mg",
+   "salts": [
+    "amlodipine"
+   ],
+   "strength": 2.5,
+   "aliases": [
+    "amlodipine",
+    "amlo",
+    "amlong",
+    "amlopres",
+    "stamlo",
+    "amlokind"
+   ],
+   "color": "#FAF9F5",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "amlodipine_5",
+   "name": "Amlodipine 5 mg",
+   "salts": [
+    "amlodipine"
+   ],
+   "strength": 5,
+   "aliases": [
+    "amlodipine",
+    "amlo",
+    "amlong",
+    "amlopres",
+    "stamlo",
+    "amlokind"
+   ],
+   "color": "#FAF9F5",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "amlodipine_10",
+   "name": "Amlodipine 10 mg",
+   "salts": [
+    "amlodipine"
+   ],
+   "strength": 10,
+   "aliases": [
+    "amlodipine",
+    "amlo",
+    "amlong",
+    "amlopres",
+    "stamlo",
+    "amlokind"
+   ],
+   "color": "#FAF9F5",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "atorvastatin_10",
+   "name": "Atorvastatin 10 mg",
+   "salts": [
+    "atorvastatin"
+   ],
+   "strength": 10,
+   "aliases": [
+    "atorvastatin",
+    "atorva",
+    "lipicure",
+    "storvas",
+    "tonact",
+    "atocor"
+   ],
+   "color": "#FBFAF7",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "atorvastatin_20",
+   "name": "Atorvastatin 20 mg",
+   "salts": [
+    "atorvastatin"
+   ],
+   "strength": 20,
+   "aliases": [
+    "atorvastatin",
+    "atorva",
+    "lipicure",
+    "storvas",
+    "tonact",
+    "atocor"
+   ],
+   "color": "#FBFAF7",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "atorvastatin_40",
+   "name": "Atorvastatin 40 mg",
+   "salts": [
+    "atorvastatin"
+   ],
+   "strength": 40,
+   "aliases": [
+    "atorvastatin",
+    "atorva",
+    "lipicure",
+    "storvas",
+    "tonact",
+    "atocor"
+   ],
+   "color": "#FBFAF7",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "rosuvastatin_5",
+   "name": "Rosuvastatin 5 mg",
+   "salts": [
+    "rosuvastatin"
+   ],
+   "strength": 5,
+   "aliases": [
+    "rosuvastatin",
+    "rosuvas",
+    "rozavel",
+    "crestor"
+   ],
+   "color": "#E9A6A0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "rosuvastatin_10",
+   "name": "Rosuvastatin 10 mg",
+   "salts": [
+    "rosuvastatin"
+   ],
+   "strength": 10,
+   "aliases": [
+    "rosuvastatin",
+    "rosuvas",
+    "rozavel",
+    "crestor"
+   ],
+   "color": "#E9A6A0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "rosuvastatin_20",
+   "name": "Rosuvastatin 20 mg",
+   "salts": [
+    "rosuvastatin"
+   ],
+   "strength": 20,
+   "aliases": [
+    "rosuvastatin",
+    "rosuvas",
+    "rozavel",
+    "crestor"
+   ],
+   "color": "#E9A6A0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metoprolol_25",
+   "name": "Metoprolol 25 mg",
+   "salts": [
+    "metoprolol"
+   ],
+   "strength": 25,
+   "aliases": [
+    "metoprolol",
+    "metolar",
+    "betaloc",
+    "met xl",
+    "metxl",
+    "seloken"
+   ],
+   "color": "#F6F4EF",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metoprolol_50",
+   "name": "Metoprolol 50 mg",
+   "salts": [
+    "metoprolol"
+   ],
+   "strength": 50,
+   "aliases": [
+    "metoprolol",
+    "metolar",
+    "betaloc",
+    "met xl",
+    "metxl",
+    "seloken"
+   ],
+   "color": "#F6F4EF",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "atenolol_25",
+   "name": "Atenolol 25 mg",
+   "salts": [
+    "atenolol"
+   ],
+   "strength": 25,
+   "aliases": [
+    "atenolol",
+    "aten",
+    "tenormin",
+    "betacard"
+   ],
+   "color": "#F6E7C9",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "atenolol_50",
+   "name": "Atenolol 50 mg",
+   "salts": [
+    "atenolol"
+   ],
+   "strength": 50,
+   "aliases": [
+    "atenolol",
+    "aten",
+    "tenormin",
+    "betacard"
+   ],
+   "color": "#F6E7C9",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "losartan_25",
+   "name": "Losartan 25 mg",
+   "salts": [
+    "losartan"
+   ],
+   "strength": 25,
+   "aliases": [
+    "losartan",
+    "losar",
+    "repace",
+    "losacar"
+   ],
+   "color": "#DDEBD2",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "losartan_50",
+   "name": "Losartan 50 mg",
+   "salts": [
+    "losartan"
+   ],
+   "strength": 50,
+   "aliases": [
+    "losartan",
+    "losar",
+    "repace",
+    "losacar"
+   ],
+   "color": "#DDEBD2",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "enalapril_2_5",
+   "name": "Enalapril 2.5 mg",
+   "salts": [
+    "enalapril"
+   ],
+   "strength": 2.5,
+   "aliases": [
+    "enalapril",
+    "envas",
+    "enam"
+   ],
+   "color": "#F3C6B0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "enalapril_5",
+   "name": "Enalapril 5 mg",
+   "salts": [
+    "enalapril"
+   ],
+   "strength": 5,
+   "aliases": [
+    "enalapril",
+    "envas",
+    "enam"
+   ],
+   "color": "#F3C6B0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ramipril_2_5",
+   "name": "Ramipril 2.5 mg",
+   "salts": [
+    "ramipril"
+   ],
+   "strength": 2.5,
+   "aliases": [
+    "ramipril",
+    "cardace",
+    "ramistar"
+   ],
+   "color": "#F4E08A",
+   "shape": "CAPSULE",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ramipril_5",
+   "name": "Ramipril 5 mg",
+   "salts": [
+    "ramipril"
+   ],
+   "strength": 5,
+   "aliases": [
+    "ramipril",
+    "cardace",
+    "ramistar"
+   ],
+   "color": "#F4E08A",
+   "shape": "CAPSULE",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "hctz_12",
+   "name": "Hydrochlorothiazide 12.5 mg",
+   "salts": [
+    "hydrochlorothiazide"
+   ],
+   "strength": 12.5,
+   "aliases": [
+    "hydrochlorothiazide",
+    "hctz",
+    "aquazide"
+   ],
+   "color": "#F7D8DF",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "chlorthalidone_12",
+   "name": "Chlorthalidone 12.5 mg",
+   "salts": [
+    "chlorthalidone"
+   ],
+   "strength": 12.5,
+   "aliases": [
+    "chlorthalidone",
+    "ctd"
+   ],
+   "color": "#F5EFD0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "furosemide_40",
+   "name": "Furosemide 40 mg",
+   "salts": [
+    "furosemide"
+   ],
+   "strength": 40,
+   "aliases": [
+    "furosemide",
+    "lasix",
+    "frusemide"
+   ],
+   "color": "#FAF8F0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "aspirin_75",
+   "name": "Aspirin 75 mg",
+   "salts": [
+    "aspirin"
+   ],
+   "strength": 75,
+   "aliases": [
+    "aspirin",
+    "ecosprin",
+    "delisprin"
+   ],
+   "color": "#F2B79C",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "clopidogrel_75",
+   "name": "Clopidogrel 75 mg",
+   "salts": [
+    "clopidogrel"
+   ],
+   "strength": 75,
+   "aliases": [
+    "clopidogrel",
+    "clopilet",
+    "plavix",
+    "deplatt"
+   ],
+   "color": "#EFA7A7",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "gliclazide_40",
+   "name": "Gliclazide 40 mg",
+   "salts": [
+    "gliclazide"
+   ],
+   "strength": 40,
+   "aliases": [
+    "gliclazide",
+    "diamicron",
+    "glizid",
+    "reclide"
+   ],
+   "color": "#FAF9F4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "gliclazide_80",
+   "name": "Gliclazide 80 mg",
+   "salts": [
+    "gliclazide"
+   ],
+   "strength": 80,
+   "aliases": [
+    "gliclazide",
+    "diamicron",
+    "glizid",
+    "reclide"
+   ],
+   "color": "#FAF9F4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "glibenclamide_2_5",
+   "name": "Glibenclamide 2.5 mg",
+   "salts": [
+    "glibenclamide"
+   ],
+   "strength": 2.5,
+   "aliases": [
+    "glibenclamide",
+    "daonil",
+    "euglucon"
+   ],
+   "color": "#F5F2E7",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "glibenclamide_5",
+   "name": "Glibenclamide 5 mg",
+   "salts": [
+    "glibenclamide"
+   ],
+   "strength": 5,
+   "aliases": [
+    "glibenclamide",
+    "daonil",
+    "euglucon"
+   ],
+   "color": "#F5F2E7",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "sitagliptin_50",
+   "name": "Sitagliptin 50 mg",
+   "salts": [
+    "sitagliptin"
+   ],
+   "strength": 50,
+   "aliases": [
+    "sitagliptin",
+    "januvia",
+    "istavel"
+   ],
+   "color": "#F0CDB4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "sitagliptin_100",
+   "name": "Sitagliptin 100 mg",
+   "salts": [
+    "sitagliptin"
+   ],
+   "strength": 100,
+   "aliases": [
+    "sitagliptin",
+    "januvia",
+    "istavel"
+   ],
+   "color": "#F0CDB4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "vildagliptin_50",
+   "name": "Vildagliptin 50 mg",
+   "salts": [
+    "vildagliptin"
+   ],
+   "strength": 50,
+   "aliases": [
+    "vildagliptin",
+    "galvus",
+    "jalra",
+    "zomelis"
+   ],
+   "color": "#FAF7EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "teneligliptin_20",
+   "name": "Teneligliptin 20 mg",
+   "salts": [
+    "teneligliptin"
+   ],
+   "strength": 20,
+   "aliases": [
+    "teneligliptin",
+    "tenepride",
+    "ziten",
+    "tenali"
+   ],
+   "color": "#F3D4C9",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "dapagliflozin_10",
+   "name": "Dapagliflozin 10 mg",
+   "salts": [
+    "dapagliflozin"
+   ],
+   "strength": 10,
+   "aliases": [
+    "dapagliflozin",
+    "forxiga",
+    "dapa",
+    "oxra"
+   ],
+   "color": "#F4DE8A",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "pioglitazone_15",
+   "name": "Pioglitazone 15 mg",
+   "salts": [
+    "pioglitazone"
+   ],
+   "strength": 15,
+   "aliases": [
+    "pioglitazone",
+    "pioz",
+    "pioglit"
+   ],
+   "color": "#F8F6F0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "thyroxine_25",
+   "name": "Levothyroxine 25 mcg",
+   "salts": [
+    "levothyroxine"
+   ],
+   "strength": 25,
+   "aliases": [
+    "thyroxine",
+    "levothyroxine",
+    "thyronorm",
+    "eltroxin"
+   ],
+   "color": "#F7F1E4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "thyroxine_50",
+   "name": "Levothyroxine 50 mcg",
+   "salts": [
+    "levothyroxine"
+   ],
+   "strength": 50,
+   "aliases": [
+    "thyroxine",
+    "levothyroxine",
+    "thyronorm",
+    "eltroxin"
+   ],
+   "color": "#F7F1E4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "thyroxine_100",
+   "name": "Levothyroxine 100 mcg",
+   "salts": [
+    "levothyroxine"
+   ],
+   "strength": 100,
+   "aliases": [
+    "thyroxine",
+    "levothyroxine",
+    "thyronorm",
+    "eltroxin"
+   ],
+   "color": "#F7F1E4",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "pantoprazole_40",
+   "name": "Pantoprazole 40 mg",
+   "salts": [
+    "pantoprazole"
+   ],
+   "strength": 40,
+   "aliases": [
+    "pantoprazole",
+    "pantop",
+    "pan",
+    "pantocid"
+   ],
+   "color": "#F2D15C",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "vitamin_d3_60000",
+   "name": "Vitamin D3 60,000 IU",
+   "salts": [
+    "cholecalciferol"
+   ],
+   "strength": 60000,
+   "aliases": [
+    "d3",
+    "vitamin d3",
+    "vit d3",
+    "cholecalciferol",
+    "uprise d3",
+    "calcirol",
+    "arachitol"
+   ],
+   "color": "#C6501C",
+   "shape": "SOFTGEL",
+   "status": "OK",
+   "note": "Usually weekly. Check the frequency.",
+   "nsqBatches": []
+  },
+  {
+   "id": "demo_nsq_amlodipine",
+   "name": "Amlodipine 5 mg (sample NSQ alert)",
+   "salts": [
+    "amlodipine"
+   ],
+   "strength": 5,
+   "aliases": [
+    "demo amlo nsq"
+   ],
+   "color": "#FAF9F5",
+   "shape": "ROUND",
+   "status": "NSQ",
+   "note": "Sample alert for demonstration. Not a real CDSCO listing.",
+   "nsqBatches": [
+    "DEMO-NSQ-01",
+    "DEMO-NSQ-02"
+   ]
+  },
+  {
+   "id": "rosiglitazone_4",
+   "name": "Rosiglitazone 4 mg",
+   "salts": [
+    "rosiglitazone"
+   ],
+   "strength": 4,
+   "aliases": [
+    "rosiglitazone",
+    "windia",
+    "rezult"
+   ],
+   "color": "#F0E6D8",
+   "shape": "ROUND",
+   "status": "BANNED",
+   "note": "Manufacture and sale prohibited in India (2010): heart risk.",
+   "nsqBatches": []
+  },
+  {
+   "id": "sibutramine_10",
+   "name": "Sibutramine 10 mg",
+   "salts": [
+    "sibutramine"
+   ],
+   "strength": 10,
+   "aliases": [
+    "sibutramine",
+    "obestat"
+   ],
+   "color": "#F0E6D8",
+   "shape": "ROUND",
+   "status": "BANNED",
+   "note": "Manufacture and sale prohibited in India (2011): heart risk.",
+   "nsqBatches": []
+  },
+  {
+   "id": "cisapride_10",
+   "name": "Cisapride 10 mg",
+   "salts": [
+    "cisapride"
+   ],
+   "strength": 10,
+   "aliases": [
+    "cisapride",
+    "cisapro"
+   ],
+   "color": "#F0E6D8",
+   "shape": "ROUND",
+   "status": "BANNED",
+   "note": "Manufacture and sale prohibited in India (2011): heart rhythm risk.",
+   "nsqBatches": []
+  },
+  {
+   "id": "rofecoxib_25",
+   "name": "Rofecoxib 25 mg",
+   "salts": [
+    "rofecoxib"
+   ],
+   "strength": 25,
+   "aliases": [
+    "rofecoxib",
+    "rofibax"
+   ],
+   "color": "#F0E6D8",
+   "shape": "ROUND",
+   "status": "BANNED",
+   "note": "Manufacture and sale prohibited in India (2004): heart risk.",
+   "nsqBatches": []
+  },
+  {
+   "id": "paracetamol_500",
+   "name": "Paracetamol 500 mg",
+   "salts": [
+    "paracetamol"
+   ],
+   "strength": 500,
+   "aliases": [
+    "paracetamol",
+    "dolo",
+    "calpol",
+    "crocin",
+    "pacimol"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "paracetamol_650",
+   "name": "Paracetamol 650 mg",
+   "salts": [
+    "paracetamol"
+   ],
+   "strength": 650,
+   "aliases": [
+    "paracetamol",
+    "dolo",
+    "calpol",
+    "crocin",
+    "pacimol"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ibuprofen_400",
+   "name": "Ibuprofen 400 mg",
+   "salts": [
+    "ibuprofen"
+   ],
+   "strength": 400,
+   "aliases": [
+    "ibuprofen",
+    "brufen"
+   ],
+   "color": "#E88FA5",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ibuprofen_paracetamol",
+   "name": "Ibuprofen 400 mg + Paracetamol 325 mg",
+   "salts": [
+    "ibuprofen",
+    "paracetamol"
+   ],
+   "strength": 400,
+   "aliases": [
+    "combiflam"
+   ],
+   "color": "#F0A46B",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "aceclofenac_100",
+   "name": "Aceclofenac 100 mg",
+   "salts": [
+    "aceclofenac"
+   ],
+   "strength": 100,
+   "aliases": [
+    "aceclofenac",
+    "zerodol",
+    "hifenac"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "aceclofenac_paracetamol",
+   "name": "Aceclofenac 100 mg + Paracetamol 325 mg",
+   "salts": [
+    "aceclofenac",
+    "paracetamol"
+   ],
+   "strength": 100,
+   "aliases": [
+    "zerodol p",
+    "hifenac p"
+   ],
+   "color": "#F0A46B",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "diclofenac_50",
+   "name": "Diclofenac 50 mg",
+   "salts": [
+    "diclofenac"
+   ],
+   "strength": 50,
+   "aliases": [
+    "diclofenac",
+    "voveran"
+   ],
+   "color": "#E8A33D",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "cetirizine_10",
+   "name": "Cetirizine 10 mg",
+   "salts": [
+    "cetirizine"
+   ],
+   "strength": 10,
+   "aliases": [
+    "cetirizine",
+    "cetzine",
+    "okacet",
+    "zyrtec"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "levocetirizine_5",
+   "name": "Levocetirizine 5 mg",
+   "salts": [
+    "levocetirizine"
+   ],
+   "strength": 5,
+   "aliases": [
+    "levocetirizine",
+    "levocet",
+    "xyzal"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "montelukast_levocetirizine",
+   "name": "Montelukast 10 mg + Levocetirizine 5 mg",
+   "salts": [
+    "montelukast",
+    "levocetirizine"
+   ],
+   "strength": 10,
+   "aliases": [
+    "montair lc",
+    "montek lc"
+   ],
+   "color": "#F0D9A8",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "azithromycin_250",
+   "name": "Azithromycin 250 mg",
+   "salts": [
+    "azithromycin"
+   ],
+   "strength": 250,
+   "aliases": [
+    "azithromycin",
+    "azithral",
+    "azee"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "azithromycin_500",
+   "name": "Azithromycin 500 mg",
+   "salts": [
+    "azithromycin"
+   ],
+   "strength": 500,
+   "aliases": [
+    "azithromycin",
+    "azithral",
+    "azee"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "amoxicillin_500",
+   "name": "Amoxicillin 500 mg",
+   "salts": [
+    "amoxicillin"
+   ],
+   "strength": 500,
+   "aliases": [
+    "amoxicillin",
+    "amoxycillin",
+    "novamox"
+   ],
+   "color": "#C8443A",
+   "shape": "CAPSULE",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "amoxicillin_clavulanate_625",
+   "name": "Amoxicillin 500 mg + Clavulanic acid 125 mg",
+   "salts": [
+    "amoxicillin",
+    "clavulanic acid"
+   ],
+   "strength": 625,
+   "aliases": [
+    "augmentin",
+    "moxikind cv",
+    "clavam"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "cefixime_200",
+   "name": "Cefixime 200 mg",
+   "salts": [
+    "cefixime"
+   ],
+   "strength": 200,
+   "aliases": [
+    "cefixime",
+    "taxim o",
+    "zifi"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ciprofloxacin_500",
+   "name": "Ciprofloxacin 500 mg",
+   "salts": [
+    "ciprofloxacin"
+   ],
+   "strength": 500,
+   "aliases": [
+    "ciprofloxacin",
+    "cifran",
+    "ciplox"
+   ],
+   "color": "#F4F2EC",
+   "shape": "OBLONG",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "metronidazole_400",
+   "name": "Metronidazole 400 mg",
+   "salts": [
+    "metronidazole"
+   ],
+   "strength": 400,
+   "aliases": [
+    "metronidazole",
+    "flagyl",
+    "metrogyl"
+   ],
+   "color": "#EFE3B0",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "omeprazole_20",
+   "name": "Omeprazole 20 mg",
+   "salts": [
+    "omeprazole"
+   ],
+   "strength": 20,
+   "aliases": [
+    "omeprazole",
+    "omez"
+   ],
+   "color": "#D98CA6",
+   "shape": "CAPSULE",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "rabeprazole_20",
+   "name": "Rabeprazole 20 mg",
+   "salts": [
+    "rabeprazole"
+   ],
+   "strength": 20,
+   "aliases": [
+    "rabeprazole",
+    "razo",
+    "rablet",
+    "veloz"
+   ],
+   "color": "#D9A441",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "domperidone_10",
+   "name": "Domperidone 10 mg",
+   "salts": [
+    "domperidone"
+   ],
+   "strength": 10,
+   "aliases": [
+    "domperidone",
+    "domstal"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "ondansetron_4",
+   "name": "Ondansetron 4 mg",
+   "salts": [
+    "ondansetron"
+   ],
+   "strength": 4,
+   "aliases": [
+    "ondansetron",
+    "emeset",
+    "ondem"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "folic_acid_5",
+   "name": "Folic acid 5 mg",
+   "salts": [
+    "folic acid"
+   ],
+   "strength": 5,
+   "aliases": [
+    "folic acid",
+    "folvite"
+   ],
+   "color": "#F2CF4A",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "prednisolone_5",
+   "name": "Prednisolone 5 mg",
+   "salts": [
+    "prednisolone"
+   ],
+   "strength": 5,
+   "aliases": [
+    "prednisolone",
+    "wysolone"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  },
+  {
+   "id": "prednisolone_10",
+   "name": "Prednisolone 10 mg",
+   "salts": [
+    "prednisolone"
+   ],
+   "strength": 10,
+   "aliases": [
+    "prednisolone",
+    "wysolone"
+   ],
+   "color": "#F4F2EC",
+   "shape": "ROUND",
+   "status": "OK",
+   "note": "",
+   "nsqBatches": []
+  }
+ ]
+}
