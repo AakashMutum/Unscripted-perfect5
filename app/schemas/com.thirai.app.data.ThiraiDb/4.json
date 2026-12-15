@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "114cd6de0c3d551511abb8b52ea85212",
+    "identityHash": "8421dbc47786eab5a37e86f7d1a5f808",
     "entities": [
       {
         "tableName": "patient",
@@ -518,7 +518,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '114cd6de0c3d551511abb8b52ea85212')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8421dbc47786eab5a37e86f7d1a5f808')"
     ]
   }
 }
