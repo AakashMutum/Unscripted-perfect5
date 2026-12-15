@@ -72,12 +72,57 @@ erDiagram
   patient ||--o{ attention : has
   patient ||--o| account : "guardian of"
   dose ||--o{ dose_log : occurrences
-  account { long id string role string name string phone string pinHash string pinSalt long patientId long createdAt }
-  patient { long id string name int totem string familyPhone bool isDemo string language }
-  dose { long id long patientId string drugName float doseCount string slot string meal string freq int weekday int durationDays string voiceNote }
-  dose_log { long id long doseId long patientId long scheduledAt string status }
-  attention { long id long patientId string issue string detail long resolvedAt }
-  audit { long id long at string actor string action string json }
+  account {
+    long id
+    string role
+    string name
+    string phone
+    string pinHash
+    string pinSalt
+    long patientId
+    long createdAt
+  }
+  patient {
+    long id
+    string name
+    int totem
+    string familyPhone
+    bool isDemo
+    string language
+  }
+  dose {
+    long id
+    long patientId
+    string drugName
+    float doseCount
+    string slot
+    string meal
+    string freq
+    int weekday
+    int durationDays
+    string voiceNote
+  }
+  dose_log {
+    long id
+    long doseId
+    long patientId
+    long scheduledAt
+    string status
+  }
+  attention {
+    long id
+    long patientId
+    string issue
+    string detail
+    long resolvedAt
+  }
+  audit {
+    long id
+    long at
+    string actor
+    string action
+    string json
+  }
 ```
 
 Migration 1 to 2 only creates `account`. Migration 2 to 3 adds `patient.language` (default `ta`, so old patients keep Tamil) and `dose.voiceNote` (default empty). Both are in `data/Migrations.kt`.

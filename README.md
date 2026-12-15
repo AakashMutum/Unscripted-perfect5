@@ -25,6 +25,154 @@ The picture on the lock screen is built from a photo of the patient's real table
 
 On first launch there are no accounts, so the app asks for the first pharmacist and a PIN. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
 
+## Architecture
+
+Everything runs on one Android phone, with no server. Gemini and ElevenLabs are optional.
+
+### Components
+
+```mermaid
+flowchart LR
+  subgraph counter["counter (pharmacist)"]
+    Capture --> Check --> Prove --> Send
+  end
+  auth["auth: PIN login, roles"] --> counter
+  auth --> guardian["guardian: read-only home"]
+  Capture -->|photo| ai["ai: Gemini dual read"]
+  Capture -->|xlsx / csv| sheet["safety: SheetReader"]
+  ai --> merge["safety: DualRead.merge, flags, SafetyEngine"]
+  sheet --> merge
+  Prove --> imaging["imaging: strips, Mirror Check"]
+  Prove --> voice["voice: lines in the patient's language, teach-back, pharmacist note"]
+  lang["lang: assets/lang/*.json"] --> voice
+  lang --> counter
+  Send --> data["data: Room"]
+  data --> alarm["alarm: AlarmScheduler, BootReceiver"]
+  alarm --> patient["patient: DoseLockScreenActivity (no text)"]
+  alarm --> galert["GuardianAlert notification"]
+  alarm --> sms["GuardianSms"]
+  alarm --> refill["Refill countdown"]
+  galert --> guardian
+```
+
+### Prescription to alarm
+
+```mermaid
+sequenceDiagram
+  participant Ph as Pharmacist
+  participant App as Counter
+  participant Al as AlarmScheduler
+  participant Pa as Patient
+  participant Gu as Guardian
+  Ph->>App: photo or spreadsheet
+  App->>App: read, merge, flag amber and red
+  Ph->>App: check and sign every line
+  App->>App: Mirror Check and teach-back
+  Ph->>App: Send
+  App->>Gu: guardian sets own PIN
+  App->>Al: plan saved, next exact alarm
+  Al->>Pa: "have you eaten?" full or empty plate
+  Pa->>Al: not yet (after-food): wait for the 15-minute repeat
+  Al->>Pa: dose card over the lock screen, louder every 20 seconds
+  Pa->>Al: taken, or no answer for 2 hours
+  Al->>Pa: "how are you feeling?" three faces
+  Al->>Gu: two missed in a row, SOS, ate first, refill due, or unwell: notification and SMS
+```
+
+### Roles
+
+| | Pharmacist | Guardian | Patient |
+|---|---|---|---|
+| Sign in | PIN | PIN | never |
+| Capture, check, prove, send | yes | no | no |
+| Change medicines or doses | yes | no | no |
+| See plan pictures, today, week | all patients | own patient | dose card only |
+| Resolve alerts | all | own patient | no |
+| Audit log, stage controls | yes | no | no |
+
+### Data
+
+Room schema version 3.
+
+```mermaid
+erDiagram
+  patient ||--o{ dose : has
+  patient ||--o{ dose_log : has
+  patient ||--o{ attention : has
+  patient ||--o| account : "guardian of"
+  dose ||--o{ dose_log : occurrences
+  account {
+    long id
+    string role
+    string name
+    string phone
+    string pinHash
+    string pinSalt
+    long patientId
+    long createdAt
+  }
+  patient {
+    long id
+    string name
+    int totem
+    string familyPhone
+    bool isDemo
+    string language
+  }
+  dose {
+    long id
+    long patientId
+    string drugName
+    float doseCount
+    string slot
+    string meal
+    string freq
+    int weekday
+    int durationDays
+    string voiceNote
+  }
+  dose_log {
+    long id
+    long doseId
+    long patientId
+    long scheduledAt
+    string status
+  }
+  attention {
+    long id
+    long patientId
+    string issue
+    string detail
+    long resolvedAt
+  }
+  audit {
+    long id
+    long at
+    string actor
+    string action
+    string json
+  }
+```
+
+### Code map
+
+| Package | What it does |
+|---|---|
+| [`auth`](app/src/main/java/com/thirai/app/auth/) | PIN sign-in for the pharmacist and the guardian, lockout and idle sign-out. |
+| [`counter`](app/src/main/java/com/thirai/app/counter/) | The pharmacist counter: capture, check, prove, send, Attention, Audit, Setup and stage controls. |
+| [`guardian`](app/src/main/java/com/thirai/app/guardian/) | The guardian home: one patient, today, days left, the week and alerts. |
+| [`patient`](app/src/main/java/com/thirai/app/patient/) | The dose card over the lock screen, the meal check and the feeling check. No text. |
+| [`alarm`](app/src/main/java/com/thirai/app/alarm/) | Exact alarms, reboot recovery, escalation, refill countdown, guardian notification and SMS. |
+| [`data`](app/src/main/java/com/thirai/app/data/) | Room database, migrations, repository and audit log. |
+| [`safety`](app/src/main/java/com/thirai/app/safety/) | Two-read merge, drug catalogue, safety rules and the spreadsheet reader. |
+| [`imaging`](app/src/main/java/com/thirai/app/imaging/) | Tablet cut-out, the dose strip picture and the blind Mirror Check reader. |
+| [`voice`](app/src/main/java/com/thirai/app/voice/) | Fixed dose sentences, the voice engine, the teach-back grader and pharmacist voice notes. |
+| [`lang`](app/src/main/java/com/thirai/app/lang/) | Loads each language file from assets/lang and translates the counter. |
+| [`ai`](app/src/main/java/com/thirai/app/ai/) | Gemini prescription reads, bag count and second opinions. |
+| [`demo`](app/src/main/java/com/thirai/app/demo/) | Offline demo plan for the stage, marked as demo data. |
+
+Full detail, including languages and the migration path: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Languages
 
 Each patient has a language, chosen with chips on the Capture patient card: Tamil or Hindi today. The dose sentences, the "have you eaten?" and "how are you feeling?" questions, the teach-back question, the speech recogniser and the teach-back grader all follow it. The counter itself switches between English, Tamil and Hindi in the top bar. A language is one JSON file in `app/src/main/assets/lang/`; [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md) shows how to add Telugu or any other. Patients saved before languages existed keep Tamil.
