@@ -5,6 +5,7 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
 **Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
 
 <p align="center">
+  <a href="https://github.com/AakashMutum/Unscripted-perfect5/actions/workflows/ci.yml"><img src="https://github.com/AakashMutum/Unscripted-perfect5/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF.svg" alt="Kotlin 2.1">
   <img src="https://img.shields.io/badge/minSdk-26-3DDC84.svg" alt="minSdk 26">

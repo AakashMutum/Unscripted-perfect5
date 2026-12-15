@@ -25,6 +25,6 @@ TODO: replace the headings below with the official criteria and weights.
 | Roles and privacy | Pharmacist and guardian PINs hashed with PBKDF2, lockout after 5 tries, sign-out after 15 minutes in the background, guardian alert hidden on the lock screen | `auth/Pin.kt`, `auth/Accounts.kt`, `alarm/GuardianAlert.kt` | `RolesAndUploadTest` |
 | Technical depth | Exact alarms that survive reboot, update and time-zone change; Room migration 1 to 2 keeps every patient and dose | `alarm/AlarmScheduler.kt`, `alarm/DoseAlarmReceiver.kt`, `data/Migrations.kt` | Reboot the phone with a plan active |
 | Use of AI | Gemini reads prescriptions twice, counts the bag and gives a second Mirror Check opinion; without a key the app works by hand and with the on-device reader | `ai/GeminiService.kt` | Build without keys and run the stage script |
-| Docs and reproducibility | Run steps, stage script, architecture diagrams | `README.md`, `docs/ARCHITECTURE.md` | `./gradlew :app:assembleRelease` |
+| Docs and reproducibility | Run steps, stage script, architecture diagrams; CI runs the unit tests and the debug build on every push | `README.md`, `docs/ARCHITECTURE.md`, `.github/workflows/ci.yml` | `./gradlew :app:testDebugUnitTest :app:assembleDebug`, or the Actions tab |
 
 Verified: 20 of 20 unit tests and `assembleDebug` on commit `f65fd61`. Not verified on a phone: see "Verified and not covered" in `README.md` and [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md).
