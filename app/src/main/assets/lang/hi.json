@@ -353,6 +353,17 @@
     "Raising a refill alert": "दवा खत्म होने की सूचना बन रही है",
     "First time here: set up the pharmacist account": "पहली बार: फार्मासिस्ट खाता बनाएँ",
     "The pharmacist sets you up. When they send the patient's plan, they hand you the phone to choose your own PIN.": "फार्मासिस्ट आपको जोड़ेंगे। मरीज़ की योजना भेजते समय वे आपको फ़ोन देंगे ताकि आप अपना PIN चुन सकें।",
-    "Welcome. THIRAI turns a prescription into pictures and voice the patient can follow.": "स्वागत है। THIRAI पर्चे को ऐसी तस्वीरों और आवाज़ में बदलता है जिन्हें मरीज़ समझ सके।"
+    "Welcome. THIRAI turns a prescription into pictures and voice the patient can follow.": "स्वागत है। THIRAI पर्चे को ऐसी तस्वीरों और आवाज़ में बदलता है जिन्हें मरीज़ समझ सके।",
+    "3 to 20 letters, numbers, dots or underscores": "3 से 20 अक्षर, अंक, बिंदु या अंडरस्कोर",
+    "Area or town (optional)": "इलाका या शहर (वैकल्पिक)",
+    "Guardian sign in": "अभिभावक साइन इन",
+    "New pharmacist account": "नया फार्मासिस्ट खाता",
+    "New pharmacist on this phone? Create an account": "इस फ़ोन पर नए फार्मासिस्ट हैं? खाता बनाएँ",
+    "Pharmacist sign in": "फार्मासिस्ट साइन इन",
+    "Pharmacy name (optional)": "फार्मेसी का नाम (वैकल्पिक)",
+    "That username is already used on this phone. Choose another.": "यह यूज़रनेम इस फ़ोन पर पहले से है। दूसरा चुनें।",
+    "The pharmacy and area are shown to the guardian on every plan you send.": "आपकी भेजी हर योजना पर अभिभावक को फार्मेसी और इलाका दिखेगा।",
+    "Username": "यूज़रनेम",
+    "Wrong username or PIN. $it tries left before a 30 second wait.": "यूज़रनेम या PIN गलत है। 30 सेकंड रुकने से पहले $it कोशिशें बाकी।"
   }
 }

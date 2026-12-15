@@ -47,7 +47,7 @@ import java.io.File
 enum class Tab { COUNTER, ATTENTION, AUDIT, SETUP }
 enum class Step { CAPTURE, CHECK, PROVE }
 enum class RxSource { NONE, GEMINI, DEMO, HAND, SHEET }
-data class GuardianSetup(val patientId: Long, val name: String, val phone: String)
+data class GuardianSetup(val patientId: Long, val name: String, val phone: String, val problem: com.thirai.app.auth.Usernames.Problem? = null)
 
 data class Draft(
     val patientId: Long = 0, val name: String = "", val totem: Int = 0, val familyPhone: String = "", val isDemo: Boolean = false,
@@ -473,11 +473,14 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The guardian chose a PIN on the pharmacist's screen. The pharmacist stays signed in. */
-    fun createGuardian(pin: String) {
+    fun createGuardian(username: String, pin: String) {
         val g = guardianSetup ?: return
         work("Saving the guardian", "பாதுகாவலரைச் சேமிக்கிறது") {
-            app.accounts.create(com.thirai.app.data.Role.GUARDIAN, g.name, g.phone, pin, g.patientId)
-            guardianSetup = null
+            when (val c = app.accounts.create(com.thirai.app.data.Role.GUARDIAN, g.name, username, g.phone, pin, g.patientId)) {
+                is com.thirai.app.auth.Created.Ok -> guardianSetup = null
+                // Back to the username, with the reason on screen.
+                is com.thirai.app.auth.Created.Refused -> guardianSetup = g.copy(problem = c.problem)
+            }
         }
     }
 
