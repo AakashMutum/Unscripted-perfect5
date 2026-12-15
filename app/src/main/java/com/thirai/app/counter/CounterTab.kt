@@ -221,6 +221,7 @@ private fun LineCard(vm: CounterViewModel, l: PlanLine, red: Boolean) {
             Secondary(tr("Photograph again", "மீண்டும் படமெடு"), icon = painterResource(R.drawable.ic_camera)) { vm.capture = Capture.Pill(l.id) }
         }
         if (l.photoIsDrawing && !vm.draft.isDemo) Text(tr("Drawn picture, not the patient's own tablet. Photograph it if you can.", "இது வரைந்த படம். முடிந்தால் உண்மையான மாத்திரையைப் படமெடுக்கவும்."), color = Ink.AmberDeep, style = MaterialTheme.typography.bodySmall)
+        if (l.complete) VoiceNoteRow(vm, l)
         if (l.strip.isNotBlank()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Secondary(tr("See the picture", "படத்தைப் பார்"), Modifier.weight(1f), painterResource(R.drawable.ic_image)) { vm.preview = l.strip }
             Secondary(tr("Foil sticker", "அட்டை ஸ்டிக்கர்"), Modifier.weight(1f), rememberVectorPainter(Icons.Default.Share)) { vm.exportSticker(l.id) }

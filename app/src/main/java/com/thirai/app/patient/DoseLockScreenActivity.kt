@@ -219,7 +219,10 @@ private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onTaken: () 
     suspend fun speak() {
         talking = true
         app.voice.play(d.dose.voiceClip, alarm = true) { part = VoiceLines.partAt(d.dose.meal, it) }
-        part = null; talking = false
+        part = null
+        // The pharmacist's own words, when they recorded any, come after the fixed sentence.
+        if (d.dose.voiceNote.isNotBlank() && java.io.File(d.dose.voiceNote).exists()) app.voice.play(d.dose.voiceNote, alarm = true)
+        talking = false
     }
     LaunchedEffect(d.dose.strip) { strip = withContext(Dispatchers.IO) { app.repo.loadBitmap(d.dose.strip) } }
     LaunchedEffect(d.log.id, opened) {
@@ -335,7 +338,7 @@ private fun XRay(d: DueDose, modifier: Modifier) {
         Fact("Signed plan", "${d.dose.doseCount} tablet · ${d.dose.slot} · ${d.dose.meal} · ${d.dose.freq} · ${d.dose.durationDays} days\nSticker: ${d.dose.badge.en}")
         Fact("Blind Mirror Check", (if (d.dose.mirrorReport.isBlank()) "Match on every field" else d.dose.mirrorReport) + "\nReader: ${d.dose.mirrorEngine}")
         Fact("Teach-back", if (d.dose.teachBack == TeachBack.VOICE_LED) "Not passed. The voice repeats until the tick." else "Passed at the counter")
-        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) + "\n${Languages.get(d.patient.language).englishName}. Fixed sentence, not written by a model")
+        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) + "\n${Languages.get(d.patient.language).englishName}. Fixed sentence, not written by a model" + if (d.dose.voiceNote.isNotBlank()) "\nThen the pharmacist's own recorded note" else "")
         Fact("Alarm", "Card opened ${lag} ms after the dose time" + if (d.log.simulated) "\nStage trigger" else "")
         Text("Tap with three fingers to turn back", color = Color(0xFFB9D2C3), fontSize = 15.sp)
     }

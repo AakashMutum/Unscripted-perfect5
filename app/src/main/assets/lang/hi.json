@@ -339,6 +339,11 @@
     "Refill due": "दवा फिर से लेनी है",
     "Said so after the $detail dose. Call to check.": "$detail की खुराक के बाद बताया। फ़ोन करके पूछें।",
     "Said they are not feeling well": "बताया कि तबीयत ठीक नहीं है",
-    "Text the guardian": "अभिभावक को SMS"
+    "Text the guardian": "अभिभावक को SMS",
+    "Play your note": "अपना संदेश सुनें",
+    "Plays after the picture's sentence, every time.": "हर बार तस्वीर वाले वाक्य के बाद बजेगा।",
+    "Record a note in your voice": "अपनी आवाज़ में संदेश रिकॉर्ड करें",
+    "Stop recording (${VoiceNote.MAX_MS / 1000 - seconds} s left)": "रिकॉर्डिंग रोकें (${VoiceNote.MAX_MS / 1000 - seconds} सेकंड बाकी)",
+    "The microphone could not be used.": "माइक्रोफ़ोन इस्तेमाल नहीं हो सका।"
   }
 }

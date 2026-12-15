@@ -215,6 +215,17 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { repo.audit(Actor.PHARMACIST, if (on) "LINE_SIGNED" else "LINE_UNSIGNED", "drug" to l.drug?.name) }
     }
 
+    /** Attaches a recorded note to one line, or removes it with an empty [path]. */
+    fun setVoiceNote(id: String, path: String, seconds: Int) {
+        val l = line(id) ?: return
+        touch()
+        put(l.copy(voiceNote = path))
+        viewModelScope.launch {
+            if (path.isBlank()) repo.audit(Actor.PHARMACIST, "VOICE_NOTE_REMOVED", "drug" to l.drug?.name)
+            else repo.audit(Actor.PHARMACIST, "VOICE_NOTE_RECORDED", "drug" to l.drug?.name, "seconds" to seconds)
+        }
+    }
+
     fun batchChecked(id: String, on: Boolean) {
         val l = line(id) ?: return
         putTablet(l) { it.copy(batchChecked = on) }
@@ -371,7 +382,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         val p = repo.db.patients().get(pid) ?: return@launch
         val lines = repo.db.doses().activeFor(pid).map { d ->
             PlanLine(rxText = d.rxText, drug = app.catalog.get(d.drugId), count = d.doseCount, slot = d.slot, meal = d.meal, freq = d.freq, weekday = d.weekday, days = d.durationDays,
-                badge = d.badge, previousLook = d.lookSignature, look = if (keepPhotos) d.lookSignature else "", pillPhoto = if (keepPhotos) d.pillPhoto else "", strip = if (keepPhotos) d.strip else "", teachBack = d.teachBack.takeIf { it == TeachBack.PASSED } ?: TeachBack.NOT_DONE)
+                badge = d.badge, previousLook = d.lookSignature, look = if (keepPhotos) d.lookSignature else "", pillPhoto = if (keepPhotos) d.pillPhoto else "", strip = if (keepPhotos) d.strip else "", teachBack = d.teachBack.takeIf { it == TeachBack.PASSED } ?: TeachBack.NOT_DONE, voiceNote = d.voiceNote)
         }
         sent = null; planted = null
         val guardian = repo.db.accounts().guardianFor(p.id)?.name.orEmpty()

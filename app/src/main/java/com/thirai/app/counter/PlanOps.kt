@@ -95,7 +95,7 @@ class PlanOps(private val context: Context) {
                 patientId = pid, rxText = l.rxText, drugId = l.drug!!.id, drugName = l.drug.name, genericSalt = l.drug.saltKey, doseCount = l.count!!,
                 slot = l.slot!!, meal = l.meal!!, freq = l.freq!!, weekday = l.weekday, durationDays = l.days!!, badge = l.badge,
                 pillPhoto = l.pillPhoto, strip = l.strip, voiceClip = clips[i].path, lookSignature = l.look, teachBack = l.teachBack,
-                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now
+                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now, voiceNote = l.voiceNote
             ))
         }
         val at = System.currentTimeMillis()

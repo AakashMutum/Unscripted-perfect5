@@ -46,7 +46,9 @@ data class PlanLine(
     val mirrorReport: String = "",
     val bagCount: Int? = null,
     val bagLookOk: Boolean? = null,
-    val teachBack: TeachBack = TeachBack.NOT_DONE
+    val teachBack: TeachBack = TeachBack.NOT_DONE,
+    /** Path of the pharmacist's own recorded note, or empty. */
+    val voiceNote: String = ""
 ) {
     val complete get() = drug != null && count != null && slot != null && meal != null && freq != null && days != null
 
