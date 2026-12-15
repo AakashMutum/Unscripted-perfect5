@@ -13,11 +13,11 @@
 
 **The problem:** a patient who cannot read cannot follow a written prescription. Wrong tablets, wrong times and missed doses follow, and the family finds out late.
 
-## Criteria and evidence
+## Evidence by area
 
-TODO: replace the headings below with the official criteria and weights.
+The project's own map from each area to its claim, the code that backs it and how to check it.
 
-| Criterion | Claim | Where to verify | How to reproduce |
+| Area | Claim | Where to verify | How to reproduce |
 |---|---|---|---|
 | Problem impact | The patient does nothing but take the dose; the pharmacist builds the plan and the guardian watches it | `README.md` (Who uses it), `app/src/main/java/com/thirai/app/guardian/GuardianHome.kt` | Stage script in `README.md` |
 | Text-free patient experience | The dose card, its notification and the strips carry no words or numbers | `patient/DoseLockScreenActivity.kt`, `res/layout/notification_dose.xml`, `imaging/ImageCompositor.kt` | Fire a stage dose and lock the phone |
