@@ -71,7 +71,8 @@ object SheetReader {
             else -> null.also { unclear += "frequency" }
         }
         val days = if (daysText.isBlank()) null else duration(daysText).also { if (it == null) unclear += "duration_days" }
-        fun read(slot: Slot?, c: Float?) = RxRead(name, null, doseCol ?: c, slot, meal, freq, weekday, days, 1.0, unclear.toSet())
+        // An unreadable dose cell is never replaced by the number in the timing pattern.
+        fun read(slot: Slot?, c: Float?) = RxRead(name, null, if ("dose_count" in unclear) null else doseCol ?: c, slot, meal, freq, weekday, days, 1.0, unclear.toSet())
         return if (slots.isNullOrEmpty()) listOf(read(null, if (doseCol == null && dose.isBlank()) null else doseCol)) else slots.map { (s, c) -> read(s, c) }
     }
 
