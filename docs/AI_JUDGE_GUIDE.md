@@ -20,7 +20,7 @@ The tablet in every picture is the patient's real tablet: the counter photo is c
 | Guardian | `guardian/GuardianHome.kt` | Signs in with their own PIN, set at Send. Sees one patient: plan pictures, today, last 7 days, alerts (can resolve), phone checklist. No editing |
 | Patient | `patient/DoseLockScreenActivity.kt` | Never signs in. The dose card opens over the lock screen at each dose |
 
-PINs: `auth/Pin.kt` (PBKDF2WithHmacSHA256, random salt, 4 to 6 digits, lockout after 5 wrong tries for 30 seconds, sign-out after 15 minutes in the background). Accounts: `data/Entities.kt` (`Account`), `data/Migrations.kt` (versions 1 to 2 and 2 to 3).
+PINs: `auth/Pin.kt` (PBKDF2WithHmacSHA256, random salt, 4 to 6 digits, lockout after 5 wrong tries for 30 seconds, sign-out after 15 minutes in the background). Accounts: `data/Entities.kt` (`Account`, with a unique `username`, and `pharmacy` and `area` for pharmacists), `data/Migrations.kt` (versions 1 to 2, 2 to 3 and 3 to 4). Sign-in is a username and a PIN (`auth/Accounts.kt`); an unknown username and a wrong PIN give the same answer. `Dose.issuedBy` records the pharmacist who sent each plan; the help button calls that pharmacist first (`auth/Usernames.kt`, `HelpCall`).
 
 ## Prescription input
 
