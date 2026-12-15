@@ -1,0 +1,5 @@
+Medicine,Dose,Timing,Food,Frequency,Weekday,Days
+T. Glimi 1,1,1-0-0,Before food,Daily,,30
+T. Telma 40,1,0-0-1,After food,Daily,,30
+T. Metoprolol 25,0.5,0-0-1,After food,Daily,,30
+Cap. D3 60K,1,1-0-0,After food,Weekly,Sunday,56

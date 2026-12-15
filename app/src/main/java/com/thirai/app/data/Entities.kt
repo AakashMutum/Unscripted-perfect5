@@ -20,7 +20,22 @@ enum class Badge(val argb: Int, val en: String, val ta: String) {
 enum class TeachBack { NOT_DONE, PASSED, VOICE_LED }
 enum class LogStatus { PENDING, TAKEN, MISSED }
 enum class Issue { MISSED_TWICE, TEACH_BACK, SOS, REFILL_GUARD }
-enum class Actor { AI, PHARMACIST, PATIENT, SYSTEM }
+enum class Actor { AI, PHARMACIST, PATIENT, SYSTEM, GUARDIAN }
+enum class Role { PHARMACIST, GUARDIAN }
+
+/** A person who signs in. The patient never does. Only the salted PBKDF2 hash of the PIN is kept. */
+@Entity(tableName = "account", indices = [Index("patientId")])
+data class Account(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val role: Role,
+    val name: String,
+    val phone: String = "",
+    val pinHash: String,
+    val pinSalt: String,
+    /** Set for guardians: the one patient they look after. */
+    val patientId: Long? = null,
+    val createdAt: Long = System.currentTimeMillis()
+)
 
 @Entity(tableName = "patient")
 data class Patient(

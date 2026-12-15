@@ -1,5 +1,6 @@
 package com.thirai.app.counter
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -58,23 +59,50 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirai.app.R
+import com.thirai.app.alarm.GuardianAlert
+import com.thirai.app.auth.AuthViewModel
+import com.thirai.app.auth.LoginScreen
+import com.thirai.app.auth.SignOutButton
+import com.thirai.app.data.Role
+import com.thirai.app.guardian.GuardianHome
 import com.thirai.app.data.Slot
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val vm: CounterViewModel by viewModels()
+    private val auth: AuthViewModel by viewModels()
     private val ask = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
         if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        setContent { ThiraiTheme(vm.tamil) { Shell(vm) } }
+        openAlert(intent)
+        setContent { ThiraiTheme(vm.tamil) { Root(vm, auth) } }
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); openAlert(intent) }
+    override fun onStart() { super.onStart(); auth.resume() }
+    override fun onStop() { super.onStop(); auth.pause() }
+
+    /** A guardian alert was tapped. Whoever signs in next lands where the alert is shown. */
+    private fun openAlert(i: Intent?) { if ((i?.getLongExtra(GuardianAlert.EXTRA_PATIENT, 0L) ?: 0L) != 0L) vm.tab = Tab.ATTENTION }
+}
+
+/** The counter is behind a PIN. The dose card is a separate activity and never passes through here. */
+@Composable
+private fun Root(vm: CounterViewModel, auth: AuthViewModel) {
+    val a = auth.account
+    when {
+        !auth.ready -> Box(Modifier.fillMaxSize().background(Ink.Ivory))
+        a == null -> LoginScreen(auth, vm.tamil, vm::setLanguage)
+        a.role == Role.GUARDIAN -> GuardianHome(a, auth, vm.tamil, vm::setLanguage)
+        else -> Shell(vm, auth)
     }
 }
 
 @Composable
-private fun Shell(vm: CounterViewModel) {
+private fun Shell(vm: CounterViewModel, auth: AuthViewModel) {
     val open by vm.attention.collectAsStateWithLifecycle(emptyList())
     var stage by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
@@ -96,7 +124,7 @@ private fun Shell(vm: CounterViewModel) {
                     Tab.COUNTER -> CounterTab(vm)
                     Tab.ATTENTION -> AttentionTab(vm)
                     Tab.AUDIT -> AuditTab(vm)
-                    Tab.SETUP -> SetupTab(vm)
+                    Tab.SETUP -> SetupTab(vm) { SignedIn(auth) }
                 }
                 Column(Modifier.align(Alignment.TopCenter).padding(12.dp), Arrangement.spacedBy(8.dp)) {
                     vm.message?.let { m ->
@@ -119,7 +147,15 @@ private fun Shell(vm: CounterViewModel) {
         vm.teaching?.let { id -> vm.line(id)?.let { TeachBackDialog(vm, it) } }
         vm.capture?.let { CaptureScreen(vm, it) }
         vm.fireCountdown?.let { Countdown(it) { vm.fireCountdown = null } }
+        vm.guardianSetup?.let { GuardianPinDialog(vm, it) }
     }
+}
+
+@Composable
+private fun SignedIn(auth: AuthViewModel) = Card {
+    Section(tr("Signed in", "உள்நுழைந்தவர்"))
+    Text(tr("${auth.account?.name.orEmpty()}, pharmacist. Signed out after 15 minutes in the background.", "${auth.account?.name.orEmpty()}, மருந்தாளர். பின்னணியில் 15 நிமிடம் இருந்தால் வெளியேறும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+    SignOutButton(auth, Modifier.fillMaxWidth())
 }
 
 @Composable

@@ -2,6 +2,35 @@
 
 The prescription becomes the lock screen. A native Android app (Kotlin, Compose, Room, CameraX, OkHttp) with two sides: a bilingual pharmacist counter and a patient lock screen with no words.
 
+**Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
+
+<p align="center">
+  <a href="https://github.com/AakashMutum/Unscripted-perfect5/actions/workflows/ci.yml"><img src="https://github.com/AakashMutum/Unscripted-perfect5/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF.svg" alt="Kotlin 2.1">
+  <img src="https://img.shields.io/badge/minSdk-26-3DDC84.svg" alt="minSdk 26">
+</p>
+
+> More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
+
+Screenshots: [`docs/screenshots/`](docs/screenshots/) (`01_login.png`, `02_counter.png`, `03_upload.png`, `04_check.png`, `05_guardian_home.png`, `06_dose_card.png`; to be taken on the demo phone).
+
+## Who uses it
+
+| Role | Signs in | Can do |
+|---|---|---|
+| Pharmacist | PIN (4 to 6 digits) | Everything at the counter: capture, check, prove, send, Attention, Audit, Setup, stage controls |
+| Guardian | Own PIN, set at Send | Only their patient: the pictures, today, the last 7 days, alerts (resolve), the phone checklist. Cannot change medicines or doses |
+| Patient | Never | The dose card opens by itself over the lock screen, with no words |
+
+On first launch there are no accounts, so the app asks for the first pharmacist and a PIN. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
+
+## Upload a prescription file
+
+In **Capture**, **Upload a file** takes a photo, an `.xlsx` or a `.csv`. Photos go the photo way (Gemini dual read, or add by hand without a key). Spreadsheets are read on the phone by `safety/SheetReader.kt` and go through the same `DualRead.merge`, flags and badges as a photo. Every line still has to be checked, photographed, signed, mirror-checked and taught back.
+
+Columns, matched by header without case: `Medicine`, `Dose` (0.5, 1, 1.5, 2), `Timing` (`1-0-1`, or separate `Morning`, `Afternoon`, `Night` columns), `Food` (before or after), `Frequency` (daily or weekly), `Weekday` (for weekly), `Days`. A blank cell is amber; a cell that cannot be read is red. Food timing is never guessed. If `Frequency` is blank but a timing is given, the line is daily. **Share template** sends `app/src/main/assets/prescription_template.xlsx` or `.csv`.
+
 ## Put it on a Pixel 7a
 
 1. On the phone: Settings > About phone > tap **Build number** seven times. Then Settings > System > Developer options > turn on **USB debugging**.
@@ -21,12 +50,15 @@ Or copy `THIRAI.apk` to the phone and open it.
 
 Tap the lightning icon for every stage control.
 
-1. **Load the offline demo plan.** Three lines are amber on purpose: two have no food timing written, the D3 has no time of day, and the two reads disagree on half a tablet.
+0. Sign in as the pharmacist (first launch: create the pharmacist and PIN).
+1. **Load the offline demo plan.** The guardian name is prefilled. Three lines are amber on purpose: two have no food timing written, the D3 has no time of day, and the two reads disagree on half a tablet.
 2. Follow the green bar at the bottom. It always opens the next unfinished thing.
 3. In **Prove**, tap **Plant an error** to show Mirror Check refusing a weekly drug drawn as daily.
 4. Do the teach-back with the mic or the answer chips. Two wrong answers make that picture voice-led.
-5. **Send**, then **Lock and fire a dose in 5 seconds**, and press the power button.
+5. **Send**, hand the phone over so the guardian picks a PIN, then **Lock and fire a dose in 5 seconds**, and press the power button.
 6. Tap the dose card with three fingers for the judge's X-Ray.
+7. **Simulate 2 missed doses**: the guardian alert appears. Sign out, sign in as the guardian and see the alert, today and the week.
+8. **Upload a file**: share the template, then upload it. The four lines land in Check with the same flags as a photo.
 
 After rehearsing, use **Setup > Stop all doses**. Otherwise the demo patient's real dose times keep ringing on the phone. Sending a plan or firing a stage dose starts them again.
 
@@ -51,6 +83,18 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 `./gradlew :app:connectedDebugAndroidTest` runs the picture and dose-card tests on an unlocked device. It uninstalls the app afterwards, so do not run it on the demo phone just before the stage.
 
+## Verified and not covered
+
+Verified on commit `f65fd61`:
+
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 20 of 20 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5) and `assembleDebug` succeeded.
+
+Not verified:
+
+- Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
+- `./gradlew :app:connectedDebugAndroidTest` was not run.
+- The guardian alert is posted on the phone the app runs on. Nothing is sent to another phone.
+
 ## Limits to know
 
 - The drug list (79 entries) is a prototype and has not been clinically verified. A registered pharmacist must review it. The quality-alert entry is a labelled sample, not a real CDSCO listing.
@@ -63,4 +107,4 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 - A dose counts as missed two hours after its time.
 - The shipped Tamil clips were made with the macOS "Vani" voice, for demo use. Replace them (`app/src/main/res/raw`) before any commercial release.
 
-The font is Mukta Malar, under the SIL Open Font License (`licenses/`).
+The code is under the MIT licence ([`LICENSE`](LICENSE)). The font is Mukta Malar, under the SIL Open Font License (`licenses/`).

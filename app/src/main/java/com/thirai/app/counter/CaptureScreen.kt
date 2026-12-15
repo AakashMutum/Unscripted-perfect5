@@ -202,7 +202,7 @@ private suspend fun take(context: Context, shutter: ImageCapture): Bitmap? = sus
     })
 }
 
-private suspend fun loadUri(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+internal suspend fun loadUri(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
     runCatching {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }

@@ -18,6 +18,7 @@ interface PatientDao {
     @Query("SELECT * FROM patient ORDER BY createdAt DESC") fun watch(): Flow<List<Patient>>
     @Query("SELECT * FROM patient ORDER BY createdAt DESC") suspend fun all(): List<Patient>
     @Query("SELECT * FROM patient WHERE id = :id") suspend fun get(id: Long): Patient?
+    @Query("SELECT * FROM patient WHERE id = :id") fun watchOne(id: Long): Flow<Patient?>
 }
 
 @Dao
@@ -26,6 +27,7 @@ interface DoseDao {
     @Query("SELECT * FROM dose WHERE active = 1") fun watchActive(): Flow<List<Dose>>
     @Query("SELECT * FROM dose WHERE active = 1") suspend fun active(): List<Dose>
     @Query("SELECT * FROM dose WHERE patientId = :pid AND active = 1") suspend fun activeFor(pid: Long): List<Dose>
+    @Query("SELECT * FROM dose WHERE patientId = :pid AND active = 1") fun watchActiveFor(pid: Long): Flow<List<Dose>>
     @Query("SELECT * FROM dose WHERE id = :id") suspend fun get(id: Long): Dose?
     @Query("UPDATE dose SET active = 0 WHERE patientId = :pid") suspend fun retire(pid: Long)
     @Query("UPDATE dose SET active = 0 WHERE active = 1") suspend fun retireAll(): Int
@@ -50,6 +52,8 @@ interface DoseLogDao {
 interface AttentionDao {
     @Insert suspend fun insert(a: Attention): Long
     @Query("SELECT * FROM attention WHERE resolvedAt IS NULL ORDER BY createdAt DESC") fun watchOpen(): Flow<List<Attention>>
+    @Query("SELECT * FROM attention WHERE resolvedAt IS NULL AND patientId = :pid ORDER BY createdAt DESC") fun watchOpenFor(pid: Long): Flow<List<Attention>>
+    @Query("SELECT * FROM attention WHERE id = :id") suspend fun get(id: Long): Attention?
     @Query("SELECT COUNT(*) FROM attention WHERE resolvedAt IS NULL AND patientId = :pid AND issue = :issue AND detail = :detail")
     suspend fun openCount(pid: Long, issue: Issue, detail: String): Int
     @Query("UPDATE attention SET resolvedAt = :at WHERE id = :id") suspend fun resolve(id: Long, at: Long)
@@ -64,18 +68,29 @@ interface AuditDao {
     @Query("SELECT * FROM audit ORDER BY id") suspend fun all(): List<Audit>
 }
 
-@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class], version = 1, exportSchema = true)
+@Dao
+interface AccountDao {
+    @Insert suspend fun insert(a: Account): Long
+    @Update suspend fun update(a: Account)
+    @Query("SELECT * FROM account WHERE id = :id") suspend fun get(id: Long): Account?
+    @Query("SELECT * FROM account ORDER BY role, name") fun watch(): Flow<List<Account>>
+    @Query("SELECT COUNT(*) FROM account WHERE role = :role") suspend fun count(role: Role): Int
+    @Query("SELECT * FROM account WHERE role = 'GUARDIAN' AND patientId = :pid LIMIT 1") suspend fun guardianFor(pid: Long): Account?
+}
+
+@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class, Account::class], version = 2, exportSchema = true)
 abstract class ThiraiDb : RoomDatabase() {
     abstract fun patients(): PatientDao
     abstract fun doses(): DoseDao
     abstract fun logs(): DoseLogDao
     abstract fun attention(): AttentionDao
     abstract fun audit(): AuditDao
+    abstract fun accounts(): AccountDao
 
     companion object {
         @Volatile private var instance: ThiraiDb? = null
         fun get(context: Context): ThiraiDb = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(context.applicationContext, ThiraiDb::class.java, "thirai.db").build().also { instance = it }
+            instance ?: Room.databaseBuilder(context.applicationContext, ThiraiDb::class.java, "thirai.db").addMigrations(*Migrations.ALL).build().also { instance = it }
         }
     }
 }

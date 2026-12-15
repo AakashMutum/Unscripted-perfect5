@@ -109,7 +109,7 @@ fun AttentionTab(vm: CounterViewModel) {
         }
         val active = patients.filter { p -> doses.any { it.patientId == p.id } }
         if (active.isNotEmpty()) Text(tr("Last 7 days", "கடந்த 7 நாட்கள்"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.headlineSmall)
-        active.forEach { p -> Week(vm, p, doses.filter { it.patientId == p.id }, logs) }
+        active.forEach { p -> Week(p, doses.filter { it.patientId == p.id }, logs) { vm.openRefill(p.id) } }
     }
 }
 
@@ -121,11 +121,11 @@ private fun Secondary2(text: String, onClick: () -> Unit) = Row(Modifier.clip(Ro
 private fun stamp(t: Long) = DateTimeFormatter.ofPattern("d MMM, HH:mm").format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()))
 
 @Composable
-private fun Week(vm: CounterViewModel, p: Patient, doses: List<Dose>, logs: List<DoseLog>) = Card {
+internal fun Week(p: Patient, doses: List<Dose>, logs: List<DoseLog>, onRefill: (() -> Unit)? = null) = Card {
     val zone = ZoneId.systemDefault(); val today = LocalDate.now(zone)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         TotemIcon(Totem.of(p.totem), 36.dp); Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Secondary(tr("Refill visit", "மறு வாங்கல்")) { vm.openRefill(p.id) }
+        if (onRefill != null) Secondary(tr("Refill visit", "மறு வாங்கல்")) { onRefill() }
     }
     val days = (6L downTo 0L).map { today.minusDays(it) }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
@@ -180,7 +180,20 @@ private data class Need(val en: String, val ta: String, val why: String, val why
 
 @SuppressLint("InlinedApi")
 @Composable
-fun SetupTab(vm: CounterViewModel) {
+fun SetupTab(vm: CounterViewModel, top: @Composable () -> Unit = {}) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) {
+        Text(tr("Set up this phone", "இந்த போனை அமைக்கவும்"), style = MaterialTheme.typography.headlineMedium)
+        top()
+        PhoneChecklist()
+        SetupRest(vm, context)
+    }
+}
+
+/** The permissions the dose card needs. Shared with the guardian, who often gets the phone ready at home. */
+@SuppressLint("InlinedApi")
+@Composable
+fun PhoneChecklist() {
     val context = LocalContext.current
     var pass by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pass++ }
@@ -205,9 +218,7 @@ fun SetupTab(vm: CounterViewModel) {
             add(Need("Phone calls", "தொலைபேசி அழைப்பு", "The red button calls you directly", "சிவப்பு பட்டன் நேரடியாக உங்களை அழைக்க", granted(Manifest.permission.CALL_PHONE)) { ask.launch(arrayOf(Manifest.permission.CALL_PHONE)) })
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) {
-        Text(tr("Set up this phone", "இந்த போனை அமைக்கவும்"), style = MaterialTheme.typography.headlineMedium)
-        Card {
+    Card {
             val missing = needs.count { !it.ok }
             Section(if (missing == 0) tr("This phone is ready", "போன் தயார்") else tr("$missing still needed", "இன்னும் $missing தேவை"))
             needs.forEach { n ->
@@ -217,6 +228,10 @@ fun SetupTab(vm: CounterViewModel) {
                 }
             }
         }
+}
+
+@Composable
+private fun SetupRest(vm: CounterViewModel, context: android.content.Context) {
         Card {
             Section(tr("Small lock-screen clock", "சிறிய பூட்டுத் திரைக் கடிகாரம்"))
             Text(tr("The big clock covers the dose picture. On Pixel: Display, Lock screen, turn off Dynamic clock.", "பெரிய கடிகாரம் படத்தை மறைக்கும். Pixel: Display, Lock screen, Dynamic clock-ஐ அணைக்கவும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
@@ -253,5 +268,4 @@ fun SetupTab(vm: CounterViewModel) {
             Secondary(tr("Download the phone's Tamil voice", "போனின் தமிழ்க் குரலைப் பதிவிறக்கு"), Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) } }
         }
         Text(tr("THIRAI is a prototype. The drug list must be reviewed by a registered pharmacist before real use. While a dose is due it replaces this phone's lock-screen wallpaper.", "THIRAI ஒரு முன்மாதிரி. உண்மையான பயன்பாட்டுக்கு முன் மருந்துப் பட்டியலைப் பதிவுபெற்ற மருந்தாளர் சரிபார்க்க வேண்டும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
-    }
 }

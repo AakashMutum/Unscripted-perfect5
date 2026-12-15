@@ -22,10 +22,12 @@ class ThiraiApp : Application() {
     val gemini by lazy { GeminiService { prefs.geminiKey } }
     val scheduler by lazy { AlarmScheduler(this) }
     val ops by lazy { PlanOps(this) }
+    val accounts by lazy { com.thirai.app.auth.Accounts(this) }
 
     override fun onCreate() {
         super.onCreate()
         scheduler.createChannel()
+        com.thirai.app.alarm.GuardianAlert.createChannel(this)
         scope.launch { scheduler.tick() }
     }
 }
