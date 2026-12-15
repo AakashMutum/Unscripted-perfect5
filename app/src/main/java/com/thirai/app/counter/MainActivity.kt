@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         openAlert(intent)
-        setContent { ThiraiTheme(vm.tamil) { Root(vm, auth) } }
+        setContent { ThiraiTheme(vm.lang) { Root(vm, auth) } }
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); openAlert(intent) }
@@ -95,8 +95,8 @@ private fun Root(vm: CounterViewModel, auth: AuthViewModel) {
     val a = auth.account
     when {
         !auth.ready -> Box(Modifier.fillMaxSize().background(Ink.Ivory))
-        a == null -> LoginScreen(auth, vm.tamil, vm::setLanguage)
-        a.role == Role.GUARDIAN -> GuardianHome(a, auth, vm.tamil, vm::setLanguage)
+        a == null -> LoginScreen(auth, vm.lang, vm::setLanguage)
+        a.role == Role.GUARDIAN -> GuardianHome(a, auth, vm.lang, vm::setLanguage)
         else -> Shell(vm, auth)
     }
 }
@@ -168,10 +168,7 @@ private fun TopBar(vm: CounterViewModel, onStage: () -> Unit) = Box(Modifier.fil
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Text(tr("THIRAI", "திரை"), Modifier.weight(1f), Color.White, style = MaterialTheme.typography.headlineMedium)
         Timer(vm.draft.startedAt)
-        Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.14f))) {
-            for ((ta, label) in listOf(false to "EN", true to "த")) Text(label, Modifier.clip(RoundedCornerShape(12.dp)).background(if (vm.tamil == ta) Ink.Ivory else Color.Transparent)
-                .clickable { vm.setLanguage(ta) }.padding(horizontal = 12.dp, vertical = 9.dp), if (vm.tamil == ta) Ink.Leaf else Color.White, style = MaterialTheme.typography.labelLarge)
-        }
+        com.thirai.app.auth.LanguageSwitch(vm.lang, vm::setLanguage)
         IconButton(onStage) { Icon(painterResource(R.drawable.ic_bolt), tr("Stage controls", "டெமோ கட்டுப்பாடுகள்"), tint = Color(0xFFFFD34D)) }
     }
 }
@@ -203,6 +200,7 @@ private fun StageSheet(vm: CounterViewModel, close: () -> Unit) = ModalBottomShe
         }
         Secondary(tr("Simulate 2 missed doses", "2 தவறிய வேளைகள்"), Modifier.fillMaxWidth()) { close(); vm.simulateMisses() }
         Secondary(tr("Simulate refill look-change", "மாத்திரை தோற்ற மாற்றம்"), Modifier.fillMaxWidth()) { close(); vm.simulateRefill() }
+        Secondary(tr("Simulate a medicine running out", "மருந்து தீர்வதைக் காட்டு"), Modifier.fillMaxWidth()) { close(); vm.simulateRefillDue() }
         Secondary(tr("Add a duplicate brand", "அதே மருந்து, வேறு பிராண்ட்"), Modifier.fillMaxWidth(), enabled = vm.draft.lines.any { it.drug != null }) { close(); vm.addDuplicate() }
     }
 }

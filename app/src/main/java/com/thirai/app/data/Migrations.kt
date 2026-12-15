@@ -15,5 +15,15 @@ object Migrations {
         override fun migrate(db: SupportSQLiteDatabase) = V1_TO_V2.forEach(db::execSQL)
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    /** Version 3 adds the patient's language (old patients keep Tamil) and an optional pharmacist voice note per dose. */
+    val V2_TO_V3 = listOf(
+        "ALTER TABLE `patient` ADD COLUMN `language` TEXT NOT NULL DEFAULT 'ta'",
+        "ALTER TABLE `dose` ADD COLUMN `voiceNote` TEXT NOT NULL DEFAULT ''"
+    )
+
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) = V2_TO_V3.forEach(db::execSQL)
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

@@ -61,4 +61,17 @@ class RolesAndUploadTest {
         val account = (0 until json.length()).map { json.getJSONObject(it) }.first { it.getString("tableName") == "account" }
         assertEquals(account.getString("createSql").replace("\${TABLE_NAME}", "account"), Migrations.V1_TO_V2[0])
     }
+
+    @Test fun versionThreeAddsLanguageAndVoiceNoteWithDefaults() {
+        val v3 = File("schemas/com.thirai.app.data.ThiraiDb/3.json")
+        if (!v3.exists()) return
+        val json = org.json.JSONObject(v3.readText()).getJSONObject("database").getJSONArray("entities")
+        fun column(table: String, name: String) = (0 until json.length()).map { json.getJSONObject(it) }.first { it.getString("tableName") == table }
+            .getJSONArray("fields").let { f -> (0 until f.length()).map { f.getJSONObject(it) }.first { it.getString("columnName") == name } }
+        assertEquals("'ta'", column("patient", "language").getString("defaultValue"))
+        assertEquals("''", column("dose", "voiceNote").getString("defaultValue"))
+        assertTrue(Migrations.V2_TO_V3[0].endsWith("DEFAULT 'ta'"))
+        assertTrue(Migrations.V2_TO_V3[1].endsWith("DEFAULT ''"))
+        assertEquals(2, Migrations.ALL.size)
+    }
 }

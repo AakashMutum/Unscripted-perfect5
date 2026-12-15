@@ -60,6 +60,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thirai.app.alarm.Refill
 import com.thirai.app.data.Dose
 import com.thirai.app.data.DoseLog
 import com.thirai.app.data.Issue
@@ -97,10 +98,14 @@ fun AttentionTab(vm: CounterViewModel) {
             Card(edge = if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Ink.Red else Ink.Amber) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(a.patientName, style = MaterialTheme.typography.titleMedium)
-                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்") },
+                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்"); Issue.REFILL_DUE -> tr("Refill due", "மருந்து தீரப்போகிறது"); Issue.FEELING_UNWELL -> tr("Not feeling well", "உடல்நலம் சரியில்லை") },
                         if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Text("${a.detail} · ${stamp(a.createdAt)}" + if (a.simulated) " · " + tr("simulated", "மாதிரி") else "", color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+                if (a.issue == Issue.REFILL_DUE && !a.simulated) doses.firstOrNull { it.patientId == a.patientId && it.drugName == a.detail }?.let { d ->
+                    val left = Refill.daysLeft(d.startAt, d.durationDays, System.currentTimeMillis(), ZoneId.systemDefault())
+                    Text(if (left <= 0) tr("Runs out today", "இன்று தீர்ந்துவிடும்") else tr("Refill in $left days", "$left நாளில் தீரும்"), color = Ink.AmberDeep, style = MaterialTheme.typography.titleSmall)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (a.issue != Issue.SOS && a.patientId != 0L) Secondary(tr("Open plan", "திட்டத்தைத் திற"), Modifier.weight(1f)) { vm.openRefill(a.patientId) }
                     Secondary(tr("Mark handled", "முடிந்தது"), Modifier.weight(1f)) { vm.resolve(a.id) }
@@ -130,7 +135,7 @@ internal fun Week(p: Patient, doses: List<Dose>, logs: List<DoseLog>, onRefill: 
     val days = (6L downTo 0L).map { today.minusDays(it) }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
         Box(Modifier.width(30.dp))
-        days.forEach { d -> Text(dayName(d.dayOfWeek.value).take(if (LocalTamil.current) 2 else 1), Modifier.weight(1f), Ink.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall) }
+        days.forEach { d -> Text(dayName(d.dayOfWeek.value).take(if (LocalLang.current == "en") 1 else 2), Modifier.weight(1f), Ink.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall) }
     }
     doses.sortedBy { it.slot }.forEach { d ->
         val mine = logs.filter { it.doseId == d.id }
@@ -216,6 +221,7 @@ fun PhoneChecklist() {
             add(Need("Camera", "கேமரா", "Prescription, tablets and bag", "சீட்டு, மாத்திரை, பை", granted(Manifest.permission.CAMERA)) { ask.launch(arrayOf(Manifest.permission.CAMERA)) })
             add(Need("Microphone", "மைக்", "Teach-back answers", "நோயாளியின் பதில்", granted(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) })
             add(Need("Phone calls", "தொலைபேசி அழைப்பு", "The red button calls you directly", "சிவப்பு பட்டன் நேரடியாக உங்களை அழைக்க", granted(Manifest.permission.CALL_PHONE)) { ask.launch(arrayOf(Manifest.permission.CALL_PHONE)) })
+            add(Need("Text the guardian", "பாதுகாவலருக்குக் குறுஞ்செய்தி", "An SMS reaches the guardian's number even on a basic phone", "சாதாரண போனிலும் பாதுகாவலருக்குக் குறுஞ்செய்தி வரும்", granted(Manifest.permission.SEND_SMS)) { ask.launch(arrayOf(Manifest.permission.SEND_SMS)) })
         }
     }
     Card {
@@ -265,7 +271,7 @@ private fun SetupRest(vm: CounterViewModel, context: android.content.Context) {
             Section(tr("Photos and voice", "படங்கள் மற்றும் குரல்"))
             Text(if (vm.hasGemini) tr("Prescription, bag and scene photos are sent to Google's Gemini to be read.", "சீட்டு, பை, காட்சிப் படங்கள் படிப்பதற்காக Google Gemini-க்கு அனுப்பப்படும்.")
                 else tr("Photos stay on this phone. Medicines are entered by hand.", "படங்கள் இந்த போனிலேயே இருக்கும். மருந்துகளைக் கையால் சேர்க்கவும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
-            Secondary(tr("Download the phone's Tamil voice", "போனின் தமிழ்க் குரலைப் பதிவிறக்கு"), Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) } }
+            Secondary(tr("Download the phone's Tamil and Hindi voices", "போனின் தமிழ், இந்திக் குரல்களைப் பதிவிறக்கு"), Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) } }
         }
         Text(tr("THIRAI is a prototype. The drug list must be reviewed by a registered pharmacist before real use. While a dose is due it replaces this phone's lock-screen wallpaper.", "THIRAI ஒரு முன்மாதிரி. உண்மையான பயன்பாட்டுக்கு முன் மருந்துப் பட்டியலைப் பதிவுபெற்ற மருந்தாளர் சரிபார்க்க வேண்டும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
 }

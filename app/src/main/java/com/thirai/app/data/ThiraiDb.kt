@@ -78,7 +78,7 @@ interface AccountDao {
     @Query("SELECT * FROM account WHERE role = 'GUARDIAN' AND patientId = :pid LIMIT 1") suspend fun guardianFor(pid: Long): Account?
 }
 
-@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class, Account::class], version = 2, exportSchema = true)
+@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class, Account::class], version = 3, exportSchema = true)
 abstract class ThiraiDb : RoomDatabase() {
     abstract fun patients(): PatientDao
     abstract fun doses(): DoseDao

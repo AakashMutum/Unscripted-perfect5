@@ -7,7 +7,7 @@ import com.thirai.app.counter.PlanOps
 import com.thirai.app.data.Prefs
 import com.thirai.app.data.Repo
 import com.thirai.app.safety.DrugCatalog
-import com.thirai.app.voice.TamilVoiceEngine
+import com.thirai.app.voice.VoiceEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +18,7 @@ class ThiraiApp : Application() {
     val prefs by lazy { Prefs(this) }
     val repo by lazy { Repo(this) }
     val catalog by lazy { DrugCatalog.fromJson(assets.open("drugs.json").bufferedReader().use { it.readText() }) }
-    val voice by lazy { TamilVoiceEngine(this) }
+    val voice by lazy { VoiceEngine(this) }
     val gemini by lazy { GeminiService { prefs.geminiKey } }
     val scheduler by lazy { AlarmScheduler(this) }
     val ops by lazy { PlanOps(this) }
@@ -26,6 +26,7 @@ class ThiraiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.thirai.app.lang.Languages.init(assets)
         scheduler.createChannel()
         com.thirai.app.alarm.GuardianAlert.createChannel(this)
         scope.launch { scheduler.tick() }

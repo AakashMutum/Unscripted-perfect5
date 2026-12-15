@@ -12,6 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.thirai.app.lang.Language
+import com.thirai.app.lang.Languages
 import com.thirai.app.ai.GeminiException
 import com.thirai.app.data.Actor
 import com.thirai.app.data.Freq
@@ -51,7 +53,8 @@ data class Draft(
     val patientId: Long = 0, val name: String = "", val totem: Int = 0, val familyPhone: String = "", val isDemo: Boolean = false,
     val guardianName: String = "",
     val rx: Bitmap? = null, val source: RxSource = RxSource.NONE, val lines: List<PlanLine> = emptyList(), val bag: Bitmap? = null,
-    val startedAt: Long? = null
+    val startedAt: Long? = null,
+    val language: String = Languages.TAMIL
 )
 
 enum class Act { SHOW, RX, EDIT, PHOTO, TEACH }
@@ -76,7 +79,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     val attention = repo.db.attention().watchOpen()
     val audit = repo.db.audit().watch()
 
-    var tamil by mutableStateOf(app.prefs.tamil); private set
+    var lang by mutableStateOf(app.prefs.uiLanguage); private set
     var tab by mutableStateOf(Tab.COUNTER)
     var step by mutableStateOf(Step.CAPTURE)
     var draft by mutableStateOf(Draft()); private set
@@ -93,7 +96,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     var guardianSetup by mutableStateOf<GuardianSetup?>(null)
     private var mirrorJob: Job? = null
 
-    fun setLanguage(ta: Boolean) { tamil = ta; app.prefs.tamil = ta }
+    fun setLanguage(code: String) { lang = code; app.prefs.uiLanguage = code }
     fun line(id: String?) = draft.lines.firstOrNull { it.id == id }
     val hasGemini get() = app.gemini.available
     val catalog get() = app.catalog
@@ -114,12 +117,17 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
 
     // ---- Patient and prescription ------------------------------------------------------------------------------
 
-    fun setPatient(name: String = draft.name, totem: Int = draft.totem, phone: String = draft.familyPhone, guardian: String = draft.guardianName) {
+    fun setPatient(name: String = draft.name, totem: Int = draft.totem, phone: String = draft.familyPhone, guardian: String = draft.guardianName, language: String = draft.language) {
         touch()
         val redraw = totem != draft.totem
-        draft = draft.copy(name = name, totem = totem, familyPhone = phone, guardianName = guardian)
+        val respeak = language != draft.language
+        draft = draft.copy(name = name, totem = totem, familyPhone = phone, guardianName = guardian, language = language)
         if (redraw) { setLines { it.map { l -> l.copy(strip = "", mirrorOk = null) } }; refresh() }
+        // A new language is a new sentence: the picture is checked against it again and the teach-back is asked again.
+        else if (respeak) { setLines { it.map { l -> l.copy(mirrorOk = null, teachBack = TeachBack.NOT_DONE) } }; refresh() }
     }
+
+    val patientLanguage: Language get() = Languages.get(draft.language)
 
     fun reset() { mirrorJob?.cancel(); draft = Draft(); step = Step.CAPTURE; planted = null; sent = null; teaching = null; editing = null }
 
@@ -207,6 +215,17 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { repo.audit(Actor.PHARMACIST, if (on) "LINE_SIGNED" else "LINE_UNSIGNED", "drug" to l.drug?.name) }
     }
 
+    /** Attaches a recorded note to one line, or removes it with an empty [path]. */
+    fun setVoiceNote(id: String, path: String, seconds: Int) {
+        val l = line(id) ?: return
+        touch()
+        put(l.copy(voiceNote = path))
+        viewModelScope.launch {
+            if (path.isBlank()) repo.audit(Actor.PHARMACIST, "VOICE_NOTE_REMOVED", "drug" to l.drug?.name)
+            else repo.audit(Actor.PHARMACIST, "VOICE_NOTE_RECORDED", "drug" to l.drug?.name, "seconds" to seconds)
+        }
+    }
+
     fun batchChecked(id: String, on: Boolean) {
         val l = line(id) ?: return
         putTablet(l) { it.copy(batchChecked = on) }
@@ -259,7 +278,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
                 var l = line(id) ?: continue
                 if (!l.complete || l.pillPhoto.isBlank()) continue
                 if (l.strip.isBlank()) { l = app.ops.renderStrip(l, Totem.of(draft.totem)); merge(id) { it.copy(strip = l.strip, mirrorOk = null) } }
-                if (line(id)?.mirrorOk == null) { val m = app.ops.mirror(l); merge(id) { it.copy(mirrorOk = m.mirrorOk, mirrorEngine = m.mirrorEngine, mirrorReport = m.mirrorReport) } }
+                if (line(id)?.mirrorOk == null) { val m = app.ops.mirror(l, lang = patientLanguage); merge(id) { it.copy(mirrorOk = m.mirrorOk, mirrorEngine = m.mirrorEngine, mirrorReport = m.mirrorReport) } }
             }
         }
     }
@@ -275,7 +294,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         work("Checking a deliberately wrong picture", "வேண்டுமென்றே தவறான படத்தைச் சோதிக்கிறது") {
             val wrong = if (l.freq == Freq.WEEKLY) l.copy(freq = Freq.DAILY) else l.copy(meal = if (l.meal == Meal.BEFORE_FOOD) Meal.AFTER_FOOD else Meal.BEFORE_FOOD)
             val bad = app.ops.renderStrip(wrong, Totem.of(draft.totem)).strip
-            val r = app.ops.mirror(l, bad)
+            val r = app.ops.mirror(l, bad, lang = patientLanguage)
             File(bad).delete()
             planted = if (r.mirrorOk == false) Message("Caught. ${l.drug?.name}: ${r.mirrorReport}", "பிடிபட்டது. ${l.drug?.name}: ${r.mirrorReport}")
             else Message("Not caught. Do not rely on Mirror Check for this strip.", "பிடிபடவில்லை. இந்தப் படத்துக்கு Mirror Check-ஐ நம்ப வேண்டாம்.", true)
@@ -363,11 +382,11 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         val p = repo.db.patients().get(pid) ?: return@launch
         val lines = repo.db.doses().activeFor(pid).map { d ->
             PlanLine(rxText = d.rxText, drug = app.catalog.get(d.drugId), count = d.doseCount, slot = d.slot, meal = d.meal, freq = d.freq, weekday = d.weekday, days = d.durationDays,
-                badge = d.badge, previousLook = d.lookSignature, look = if (keepPhotos) d.lookSignature else "", pillPhoto = if (keepPhotos) d.pillPhoto else "", strip = if (keepPhotos) d.strip else "", teachBack = d.teachBack.takeIf { it == TeachBack.PASSED } ?: TeachBack.NOT_DONE)
+                badge = d.badge, previousLook = d.lookSignature, look = if (keepPhotos) d.lookSignature else "", pillPhoto = if (keepPhotos) d.pillPhoto else "", strip = if (keepPhotos) d.strip else "", teachBack = d.teachBack.takeIf { it == TeachBack.PASSED } ?: TeachBack.NOT_DONE, voiceNote = d.voiceNote)
         }
         sent = null; planted = null
         val guardian = repo.db.accounts().guardianFor(p.id)?.name.orEmpty()
-        draft = Draft(p.id, p.name, p.totem, p.familyPhone, p.isDemo, guardian, null, if (p.isDemo) RxSource.DEMO else RxSource.HAND, lines, null, System.currentTimeMillis())
+        draft = Draft(p.id, p.name, p.totem, p.familyPhone, p.isDemo, guardian, null, if (p.isDemo) RxSource.DEMO else RxSource.HAND, lines, null, System.currentTimeMillis(), p.language)
         tab = Tab.COUNTER; step = Step.CHECK
         refresh()
     }
@@ -382,8 +401,8 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         val badges = draft.lines.filter { it.sceneType == l.sceneType }.map { it.badge }.toSet()
         var g = TeachBackGrader.grade(answer, l.meal!!, l.count!!, badges, badgeNear(l.look))
         var by = "rules"
-        if (g == Grade.DONT_KNOW && answer.isNotBlank() && hasGemini) try { g = app.gemini.gradeAnswer(answer, l.meal, l.count); by = app.gemini.model } catch (_: GeminiException) { }
-        repo.audit(Actor.AI, "TEACH_BACK", "scene" to l.sceneType, "answer" to answer, "grade" to g.name, "by" to by)
+        if (g == Grade.DONT_KNOW && answer.isNotBlank() && hasGemini) try { g = app.gemini.gradeAnswer(answer, l.meal, l.count, patientLanguage.englishName); by = app.gemini.model } catch (_: GeminiException) { }
+        repo.audit(Actor.AI, "TEACH_BACK", "scene" to l.sceneType, "language" to draft.language, "answer" to answer, "grade" to g.name, "by" to by)
         return g
     }
 
@@ -443,7 +462,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         val d = draft
         val seconds = ((System.currentTimeMillis() - (d.startedAt ?: System.currentTimeMillis())) / 1000).toInt()
         work("Saving pictures, voice and alarms", "படங்கள், குரல், அலாரம் சேமிக்கிறது") {
-            val pid = app.ops.send(Patient(id = d.patientId, name = d.name.trim(), totem = d.totem, familyPhone = d.familyPhone, isDemo = d.isDemo), d.lines, seconds)
+            val pid = app.ops.send(Patient(id = d.patientId, name = d.name.trim(), totem = d.totem, familyPhone = d.familyPhone, isDemo = d.isDemo, language = d.language), d.lines, seconds)
             repo.db.attention().resolveAll(0, Issue.REFILL_GUARD, System.currentTimeMillis())
             val g = repo.db.accounts().guardianFor(pid)
             if (g == null) guardianSetup = GuardianSetup(pid, d.guardianName.trim(), d.familyPhone.trim())
@@ -497,6 +516,14 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     private fun fireNow(slot: Slot) = work("Getting the dose ready", "மருந்து வேளை தயாராகிறது") {
         if (!app.scheduler.fireSoon(slot, 5000)) { seeder.ensureActive(); app.scheduler.fireSoon(slot, 5000) }
         fireCountdown = System.currentTimeMillis() + 5000
+    }
+
+    /** Raises a refill alert on the demo plan now, instead of waiting for the last three days of a 30-day course. */
+    fun simulateRefillDue() = work("Raising a refill alert", "மருந்து தீரும் எச்சரிக்கை") {
+        val p = seeder.ensureActive()
+        val d = repo.db.doses().activeFor(p.id).first()
+        repo.raise(repo.db.patients().get(p.id) ?: p, Issue.REFILL_DUE, d.drugName, simulated = true)
+        tab = Tab.ATTENTION
     }
 
     fun simulateMisses() = work("Adding a week of sample doses", "மாதிரி வாரம் சேர்க்கப்படுகிறது") { seeder.simulateTwoMisses(); tab = Tab.ATTENTION }

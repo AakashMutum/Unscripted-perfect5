@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.thirai.app.lang.Languages
 import com.thirai.app.R
 import com.thirai.app.data.Badge
 import com.thirai.app.data.Freq
@@ -179,7 +180,8 @@ fun TeachBackDialog(vm: CounterViewModel, line: PlanLine) {
     val recogniser = remember { if (SpeechRecognizer.isRecognitionAvailable(context)) SpeechRecognizer.createSpeechRecognizer(context) else null }
     DisposableEffect(Unit) { onDispose { recogniser?.destroy(); voice.stop() } }
 
-    suspend fun ask() = voice.play(voice.questionClip().path, alarm = false)
+    val lang = vm.patientLanguage
+    suspend fun ask() = voice.play(voice.questionClip(lang).path, alarm = false)
     fun answer(text: String) {
         if (finished) return
         heard = text; listening = false
@@ -188,7 +190,7 @@ fun TeachBackDialog(vm: CounterViewModel, line: PlanLine) {
             grade = g; tries++
             if (g == Grade.CORRECT) { finished = true; vm.teachBackDone(line.sceneType, TeachBack.PASSED) }
             else if (tries >= 2) { finished = true; vm.teachBackDone(line.sceneType, TeachBack.VOICE_LED) }
-            else { voice.play(voice.doseClip(line.meal!!, line.count!!).path, alarm = false); ask() }
+            else { voice.play(voice.doseClip(line.meal!!, line.count!!, lang).path, alarm = false); ask() }
         }
     }
     fun listen() {
@@ -214,7 +216,7 @@ fun TeachBackDialog(vm: CounterViewModel, line: PlanLine) {
         })
         listening = true
         recogniser.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ta-IN").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang.speechLocale).putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
     }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) listen() else micProblem = Message("The microphone is not allowed. Use an answer below.", "மைக் அனுமதி இல்லை. கீழே உள்ள பதிலைப் பயன்படுத்தவும்.") }
 
@@ -248,7 +250,7 @@ fun TeachBackDialog(vm: CounterViewModel, line: PlanLine) {
         else {
             Text(tr("Noisy hall? Tap an answer instead", "சத்தமாக உள்ளதா? ஒரு பதிலைத் தொடவும்"), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                sampleAnswers(line, vm.draft.lines.map { it.badge }.toSet()).forEach { t ->
+                sampleAnswers(line, vm.draft.lines.map { it.badge }.toSet(), lang.code).forEach { t ->
                     Text(t, Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFEDE8DE)).clickable { answer(t) }.padding(horizontal = 14.dp, vertical = 11.dp), style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -257,11 +259,22 @@ fun TeachBackDialog(vm: CounterViewModel, line: PlanLine) {
     }
 }
 
-/** Things patients really say, right and wrong. They go through the same grader as live speech. */
-fun sampleAnswers(l: PlanLine, used: Set<Badge>): List<String> {
+/**
+ * Things patients really say, right and wrong, in the patient's language. They go through the same grader as live speech.
+ * A language without its own answers here shows the Tamil ones.
+ */
+fun sampleAnswers(l: PlanLine, used: Set<Badge>, lang: String = Languages.TAMIL): List<String> {
+    val c = l.count ?: 1f; val m = l.meal ?: Meal.AFTER_FOOD
+    val other = if (m == Meal.BEFORE_FOOD) Meal.AFTER_FOOD else Meal.BEFORE_FOOD
+    val wrongCount = if (c == 1f) 2f else 1f
+    val violet = Badge.VIOLET_HEXAGON !in used
+    if (lang == "hi") {
+        fun hn(c: Float) = when (c) { 0.5f -> "आधी गोली"; 1.5f -> "डेढ़ गोली"; 2f -> "दो गोली"; else -> "एक गोली" }
+        fun hsay(c: Float, m: Meal) = if (m == Meal.BEFORE_FOOD) "पहले ${hn(c)} लूंगा, फिर खाना खाऊंगा" else "खाना खाने के बाद ${hn(c)} लूंगा"
+        return listOf(hsay(c, m), hsay(c, other), hsay(wrongCount, m), "${if (violet) "बैंगनी" else "दूसरी"} गोली लूंगा", "पता नहीं")
+    }
     fun n(c: Float) = when (c) { 0.5f -> "பாதி மாத்திரை"; 1.5f -> "ஒரு மாத்திரையும் பாதியும்"; 2f -> "ரெண்டு மாத்திரை"; else -> "ஒரு மாத்திரை" }
     fun say(c: Float, m: Meal) = if (m == Meal.BEFORE_FOOD) "${n(c)} போட்டுட்டு, அப்புறம் சாப்பிடுவேன்" else "சாப்பிட்டு, அப்புறம் ${n(c)} போடுவேன்"
-    val c = l.count ?: 1f; val m = l.meal ?: Meal.AFTER_FOOD
-    val colour = if (Badge.VIOLET_HEXAGON !in used) "கத்திரிப்பூ கலர்" else "வேற"
-    return listOf(say(c, m), say(c, if (m == Meal.BEFORE_FOOD) Meal.AFTER_FOOD else Meal.BEFORE_FOOD), say(if (c == 1f) 2f else 1f, m), "$colour மாத்திரை போடுவேன்", "தெரியல")
+    val colour = if (violet) "கத்திரிப்பூ கலர்" else "வேற"
+    return listOf(say(c, m), say(c, other), say(wrongCount, m), "$colour மாத்திரை போடுவேன்", "தெரியல")
 }

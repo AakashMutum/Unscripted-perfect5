@@ -88,8 +88,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.thirai.app.alarm.Escalation
+import com.thirai.app.lang.Languages
 import com.thirai.app.R
 import com.thirai.app.alarm.DueDose
+import com.thirai.app.data.Actor
 import com.thirai.app.data.Issue
 import com.thirai.app.data.Meal
 import com.thirai.app.data.TeachBack
@@ -111,6 +114,12 @@ import kotlin.math.max
 class DoseLockScreenActivity : ComponentActivity() {
     private var queue by mutableStateOf<List<DueDose>>(emptyList())
     private var opened by mutableIntStateOf(0)
+    /** Doses whose "have you eaten?" has been answered. Only these show the dose card. */
+    private var confirmed by mutableStateOf<Set<Long>>(emptySet())
+    private var startVolume: Int? = null
+    /** The last dose ticked, while its "how are you feeling?" is on screen. */
+    private var feelingAfter by mutableStateOf<DueDose?>(null)
+    private var feelingAsked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,10 +132,14 @@ class DoseLockScreenActivity : ComponentActivity() {
             // Only the status bar, which shows numerals. Hiding the navigation bar too makes Android cover the card with its own written tip.
             hide(WindowInsetsCompat.Type.statusBars())
         }
-        ensureAudible()
+        startVolume = runCatching { getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) }.getOrNull()
+        escalate(0)
         setContent {
             val first = queue.firstOrNull()
-            if (first != null) DoseCard(first, queue, opened, onTaken = { taken(first) }, onSos = { sos(first) })
+            val after = feelingAfter
+            if (after != null) FeelingCheck(Languages.get(after.patient.language)) { feeling(after, it) }
+            else if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem), Languages.get(first.patient.language)) { meal(first, it) } }
+            else if (first != null) DoseCard(first, queue, opened, onRound = ::escalate, onTaken = { taken(first) }, onSos = { sos(first) })
             else Box(Modifier.fillMaxSize().background(Color.Black))
         }
         reload()
@@ -139,9 +152,17 @@ class DoseLockScreenActivity : ComponentActivity() {
 
     override fun onStop() { super.onStop(); thirai.voice.stop() }
 
+    /** The card leaves the alarm volume as it found it. */
+    override fun onDestroy() {
+        startVolume?.let { v -> runCatching { getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, v, 0) } }
+        super.onDestroy()
+    }
+
+    private fun updateQueue(q: List<DueDose>) { queue = q; confirmed = confirmed intersect q.map { it.log.id }.toSet() }
+
     private fun reload() = lifecycleScope.launch {
-        queue = thirai.scheduler.due()
-        if (queue.isEmpty()) finishAndRemoveTask()
+        updateQueue(thirai.scheduler.due())
+        if (queue.isEmpty() && feelingAfter == null) finishAndRemoveTask()
     }
 
     private fun taken(d: DueDose) {
@@ -149,8 +170,36 @@ class DoseLockScreenActivity : ComponentActivity() {
         lifecycleScope.launch {
             withContext(Dispatchers.Default) { thirai.scheduler.taken(d) }
             delay(1100)
-            queue = thirai.scheduler.due()
-            if (queue.isEmpty()) finishAndRemoveTask()
+            updateQueue(thirai.scheduler.due())
+            // Once everything due is taken, ask how they feel, once per card.
+            if (queue.isEmpty() && !feelingAsked) { feelingAsked = true; feelingAfter = d }
+            else if (queue.isEmpty()) finishAndRemoveTask()
+        }
+    }
+
+    private fun feeling(d: DueDose, answer: Feeling?) {
+        thirai.scope.launch {
+            thirai.repo.audit(Actor.PATIENT, "FEELING", "patient" to d.patient.id, "dose" to d.dose.drugName, "answer" to (answer?.name ?: "NO_ANSWER"), "simulated" to d.log.simulated)
+            if (FeelingGate.tellsGuardian(answer)) thirai.repo.raise(d.patient, Issue.FEELING_UNWELL, d.dose.drugName, d.log.simulated)
+        }
+        feelingAfter = null
+        if (queue.isEmpty()) finishAndRemoveTask()
+    }
+
+    /** The answer to "have you eaten?" opens the card, waits for the meal, or opens the card and tells the guardian. */
+    private fun meal(d: DueDose, answer: MealAnswer) {
+        val outcome = MealGate.outcome(d.dose.meal, answer)
+        if (outcome == MealOutcome.SNOOZE) {
+            thirai.scope.launch { thirai.repo.audit(Actor.PATIENT, "MEAL_NOT_YET", "patient" to d.patient.id, "dose" to d.dose.drugName, "simulated" to d.log.simulated) }
+            // The 15-minute repeat brings the card back; the 2-hour missed window still applies.
+            thirai.scheduler.dismissBanner()
+            finishAndRemoveTask()
+            return
+        }
+        confirmed = confirmed + queue.filter { it.dose.meal == d.dose.meal }.map { it.log.id }
+        thirai.scope.launch {
+            thirai.repo.audit(Actor.PATIENT, "MEAL_CONFIRMED", "patient" to d.patient.id, "dose" to d.dose.drugName, "answer" to answer.name, "simulated" to d.log.simulated)
+            if (outcome == MealOutcome.SHOW_CARD_AND_FLAG) thirai.repo.raise(d.patient, Issue.ATE_FIRST, d.dose.drugName, d.log.simulated)
         }
     }
 
@@ -173,16 +222,20 @@ class DoseLockScreenActivity : ComponentActivity() {
         v.vibrate(VibrationEffect.createWaveform(timings, strength, -1))
     }
 
-    /** A dose nobody hears is a missed dose: lift the alarm stream if it has been turned right down. */
-    private fun ensureAudible() = runCatching {
-        val am = getSystemService(AudioManager::class.java)
-        val top = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-        if (am.getStreamVolume(AudioManager.STREAM_ALARM) < top * 0.4) am.setStreamVolume(AudioManager.STREAM_ALARM, (top * 0.65).toInt(), 0)
+    /** A dose nobody hears is a missed dose: each unanswered round lifts the alarm stream a step and buzzes longer. */
+    private fun escalate(round: Int) {
+        val level = Escalation.level(round)
+        runCatching {
+            val am = getSystemService(AudioManager::class.java)
+            val top = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            am.setStreamVolume(AudioManager.STREAM_ALARM, Escalation.volumeIndex(level, am.getStreamVolume(AudioManager.STREAM_ALARM), top), 0)
+        }
+        if (round > 0) runCatching { buzz(longArrayOf(0, level.vibrateMs), intArrayOf(0, 255)) }
     }
 }
 
 @Composable
-private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onTaken: () -> Unit, onSos: () -> Unit) {
+private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onRound: (Int) -> Unit, onTaken: () -> Unit, onSos: () -> Unit) {
     val app = androidx.compose.ui.platform.LocalContext.current.thirai
     val scope = rememberCoroutineScope()
     var strip by remember(d.dose.strip) { mutableStateOf<Bitmap?>(null) }
@@ -195,14 +248,33 @@ private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onTaken: () 
     suspend fun speak() {
         talking = true
         app.voice.play(d.dose.voiceClip, alarm = true) { part = VoiceLines.partAt(d.dose.meal, it) }
-        part = null; talking = false
+        part = null
+        // The pharmacist's own words, when they recorded any, come after the fixed sentence.
+        if (d.dose.voiceNote.isNotBlank() && java.io.File(d.dose.voiceNote).exists()) app.voice.play(d.dose.voiceNote, alarm = true)
+        talking = false
     }
     LaunchedEffect(d.dose.strip) { strip = withContext(Dispatchers.IO) { app.repo.loadBitmap(d.dose.strip) } }
     LaunchedEffect(d.log.id, opened) {
         app.voice.play(app.voice.chime(totem), alarm = true)
         speak()
-        // A patient who struggled at the counter hears the line again and again until the tick.
-        if (d.dose.teachBack == TeachBack.VOICE_LED) while (!ticked) { delay(5000); if (!ticked && !talking) speak() }
+        // Unanswered, the card rings again every round, louder each time. A patient who struggled at the counter
+        // also hears the line again and again in between, until the tick.
+        var round = 0
+        var lastRing = System.currentTimeMillis()
+        var lastLine = lastRing
+        while (!ticked) {
+            delay(1000)
+            if (ticked || talking) continue
+            val now = System.currentTimeMillis()
+            if (now - lastRing >= Escalation.ROUND_MS) {
+                round++; onRound(round)
+                app.voice.play(app.voice.chime(totem), alarm = true)
+                if (!ticked) speak()
+                lastRing = System.currentTimeMillis(); lastLine = lastRing
+            } else if (d.dose.teachBack == TeachBack.VOICE_LED && now - lastLine >= 5000) {
+                speak(); lastLine = System.currentTimeMillis()
+            }
+        }
     }
 
     val turn by animateFloatAsState(if (flipped) 180f else 0f, tween(520), label = "flip")
@@ -239,7 +311,7 @@ private fun Front(
     val k = max(w / Layout.W, h / Layout.H)
     val ox = (w - Layout.W * k) / 2; val oy = (h - Layout.H * k) / 2
     val image = remember(strip) { strip?.asImageBitmap() }
-    Canvas(Modifier.fillMaxSize().semantics { contentDescription = VoiceLines.dose(d.dose.meal, d.dose.doseCount) }) {
+    Canvas(Modifier.fillMaxSize().semantics { contentDescription = VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) }) {
         if (image != null) drawImage(image, dstOffset = IntOffset(ox.toInt(), oy.toInt()), dstSize = IntSize((Layout.W * k).toInt(), (Layout.H * k).toInt()))
         val pill = Layout.pillPanel(d.dose.meal); val meal = Layout.mealPanel(d.dose.meal)
         if (part != null) {
@@ -282,7 +354,7 @@ private fun Front(
 }
 
 @Composable
-private fun RoundButton(colour: Color, size: Int, spoken: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) =
+internal fun RoundButton(colour: Color, size: Int, spoken: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) =
     Box(modifier.size(size.dp).shadow(16.dp, CircleShape).clip(CircleShape).background(Color.White).padding(5.dp).clip(CircleShape).background(colour)
         .clickable(remember { MutableInteractionSource() }, androidx.compose.material3.ripple(color = Color.White), onClick = onClick)
         .semantics { contentDescription = spoken }, Alignment.Center) { content() }
@@ -311,7 +383,7 @@ private fun XRay(d: DueDose, modifier: Modifier) {
         Fact("Signed plan", "${d.dose.doseCount} tablet · ${d.dose.slot} · ${d.dose.meal} · ${d.dose.freq} · ${d.dose.durationDays} days\nSticker: ${d.dose.badge.en}")
         Fact("Blind Mirror Check", (if (d.dose.mirrorReport.isBlank()) "Match on every field" else d.dose.mirrorReport) + "\nReader: ${d.dose.mirrorEngine}")
         Fact("Teach-back", if (d.dose.teachBack == TeachBack.VOICE_LED) "Not passed. The voice repeats until the tick." else "Passed at the counter")
-        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount) + "\nFixed sentence, not written by a model")
+        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) + "\n${Languages.get(d.patient.language).englishName}. Fixed sentence, not written by a model" + if (d.dose.voiceNote.isNotBlank()) "\nThen the pharmacist's own recorded note" else "")
         Fact("Alarm", "Card opened ${lag} ms after the dose time" + if (d.log.simulated) "\nStage trigger" else "")
         Text("Tap with three fingers to turn back", color = Color(0xFFB9D2C3), fontSize = 15.sp)
     }

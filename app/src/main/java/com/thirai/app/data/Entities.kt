@@ -1,5 +1,6 @@
 package com.thirai.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -19,7 +20,7 @@ enum class Badge(val argb: Int, val en: String, val ta: String) {
 
 enum class TeachBack { NOT_DONE, PASSED, VOICE_LED }
 enum class LogStatus { PENDING, TAKEN, MISSED }
-enum class Issue { MISSED_TWICE, TEACH_BACK, SOS, REFILL_GUARD }
+enum class Issue { MISSED_TWICE, TEACH_BACK, SOS, REFILL_GUARD, ATE_FIRST, REFILL_DUE, FEELING_UNWELL }
 enum class Actor { AI, PHARMACIST, PATIENT, SYSTEM, GUARDIAN }
 enum class Role { PHARMACIST, GUARDIAN }
 
@@ -44,7 +45,9 @@ data class Patient(
     val totem: Int,
     val familyPhone: String = "",
     val isDemo: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** Language code from assets/lang for every sentence this patient hears. */
+    @ColumnInfo(defaultValue = "ta") val language: String = "ta"
 )
 
 @Entity(tableName = "dose", indices = [Index("patientId")])
@@ -72,7 +75,9 @@ data class Dose(
     val mirrorEngine: String,
     val mirrorReport: String,
     val startAt: Long,
-    val active: Boolean = true
+    val active: Boolean = true,
+    /** Optional short recording by the pharmacist, played after the fixed sentence. Empty when there is none. */
+    @ColumnInfo(defaultValue = "") val voiceNote: String = ""
 )
 
 @Entity(tableName = "dose_log", indices = [Index(value = ["doseId", "scheduledAt"], unique = true), Index("patientId")])

@@ -31,6 +31,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.thirai.app.alarm.Refill
 import com.thirai.app.alarm.Schedule
 import com.thirai.app.auth.AuthViewModel
 import com.thirai.app.auth.Header
@@ -74,7 +75,7 @@ class GuardianViewModel(application: Application) : AndroidViewModel(application
 }
 
 @Composable
-fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLanguage: (Boolean) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
+fun GuardianHome(account: Account, auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
     val vm: GuardianViewModel = viewModel()
     val pid = account.patientId ?: 0L
     val patient by remember(pid) { vm.patient(pid) }.collectAsStateWithLifecycle(null)
@@ -83,7 +84,7 @@ fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLangu
     val allLogs by vm.logs.collectAsStateWithLifecycle(emptyList())
     val logs = allLogs.filter { it.patientId == pid }
     var preview by remember { mutableStateOf<String?>(null) }
-    Header(tr("THIRAI", "திரை"), tamil, setLanguage)
+    Header(tr("THIRAI", "திரை"), lang, setLanguage)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) {
         Text(patient?.name ?: tr("Patient", "நோயாளி"), style = MaterialTheme.typography.headlineMedium)
         Text(tr("Signed in as ${account.name}, guardian. Only the pharmacist can change medicines or doses.", "${account.name}, பாதுகாவலர். மருந்து, அளவை மருந்தாளர் மட்டுமே மாற்ற முடியும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
@@ -91,7 +92,7 @@ fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLangu
         open.forEach { a ->
             Card(edge = if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Ink.Red else Ink.Amber) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(when (a.issue) { Issue.MISSED_TWICE -> tr("Missed twice in a row", "தொடர்ந்து இரண்டு முறை தவறியது"); Issue.SOS -> tr("Pressed the help button", "உதவி பட்டன் அழுத்தப்பட்டது"); Issue.TEACH_BACK -> tr("Did not understand a picture", "படம் புரியவில்லை"); Issue.REFILL_GUARD -> tr("Tablet looks different", "மாத்திரை தோற்றம் மாறியது") }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(when (a.issue) { Issue.MISSED_TWICE -> tr("Missed twice in a row", "தொடர்ந்து இரண்டு முறை தவறியது"); Issue.SOS -> tr("Pressed the help button", "உதவி பட்டன் அழுத்தப்பட்டது"); Issue.TEACH_BACK -> tr("Did not understand a picture", "படம் புரியவில்லை"); Issue.REFILL_GUARD -> tr("Tablet looks different", "மாத்திரை தோற்றம் மாறியது"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்"); Issue.REFILL_DUE -> tr("Medicine running out", "மருந்து தீரப்போகிறது"); Issue.FEELING_UNWELL -> tr("Said they are not feeling well", "உடல்நலம் சரியில்லை என்றார்") }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     Tag(a.detail, if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Secondary(tr("I have checked on them", "நான் பார்த்துக்கொண்டேன்"), Modifier.fillMaxWidth()) { vm.resolve(a.id, pid) }
@@ -116,6 +117,20 @@ fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLangu
                             else -> Tag(tr("Later", "பின்னர்"), Tone.PLAIN)
                         }
                     }
+                }
+            }
+        }
+
+        if (doses.isNotEmpty()) Card {
+            Section(tr("Tablets left", "மீதமுள்ள மாத்திரை"))
+            val zone = ZoneId.systemDefault(); val now = System.currentTimeMillis()
+            doses.sortedBy { Refill.daysLeft(it.startAt, it.durationDays, now, zone) }.forEach { d ->
+                val left = Refill.daysLeft(d.startAt, d.durationDays, now, zone)
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    BadgeIcon(d.badge, 28.dp)
+                    Text(d.drugName, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Tag(if (left <= 0) tr("Runs out today", "இன்று தீர்ந்துவிடும்") else tr("$left days left", "$left நாள் மீதம்"),
+                        if (Refill.dueSoon(d.startAt, d.durationDays, now, zone)) Tone.AMBER else Tone.PLAIN)
                 }
             }
         }

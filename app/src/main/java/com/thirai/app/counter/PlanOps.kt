@@ -2,6 +2,8 @@ package com.thirai.app.counter
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.thirai.app.lang.Language
+import com.thirai.app.lang.Languages
 import com.thirai.app.ai.GeminiException
 import com.thirai.app.ai.GeminiService
 import com.thirai.app.data.Actor
@@ -51,9 +53,9 @@ class PlanOps(private val context: Context) {
      * blocks only when a second model independently reports the same difference.
      * [png] can be swapped for a deliberately wrong picture to prove that the check bites.
      */
-    suspend fun mirror(line: PlanLine, png: String = line.strip, deviceOnly: Boolean = false): PlanLine = withContext(Dispatchers.Default) {
+    suspend fun mirror(line: PlanLine, png: String = line.strip, deviceOnly: Boolean = false, lang: Language = Languages.tamil): PlanLine = withContext(Dispatchers.Default) {
         val image = repo.loadBitmap(png) ?: return@withContext line.copy(mirrorOk = false, mirrorReport = "No picture")
-        val speech = VoiceLines.dose(line.meal!!, line.count!!)
+        val speech = VoiceLines.dose(line.meal!!, line.count!!, lang)
         fun MirrorReading.diff() = differences(line.badge, line.count, line.slot!!, line.meal, line.freq!!, line.weekday)
         val first = MirrorDecoder.read(image, speech)
         var engine = "On-device reader"
@@ -63,7 +65,7 @@ class PlanOps(private val context: Context) {
             var doubts: List<String>? = null
             var answers = 0
             for (reader in GeminiService.MIRROR_READERS) {
-                val seen = try { app.gemini.mirror(image, speech, reader) } catch (e: GeminiException) { notes += "$reader: no answer"; continue }
+                val seen = try { app.gemini.mirror(image, speech, reader, lang.englishName) } catch (e: GeminiException) { notes += "$reader: no answer"; continue }
                 notes += "$reader: $seen"
                 engine = "On-device reader and $reader"
                 val d = seen.diff()
@@ -84,7 +86,8 @@ class PlanOps(private val context: Context) {
         val saved = patient.copy(id = pid)
         val now = System.currentTimeMillis()
         // Make every sound file before touching the old plan, so a refill never leaves the patient with no plan.
-        val clips = lines.map { app.voice.doseClip(it.meal!!, it.count!!) }
+        val lang = Languages.get(patient.language)
+        val clips = lines.map { app.voice.doseClip(it.meal!!, it.count!!, lang) }
         db.logs().clearPending(pid)
         db.doses().retire(pid)
         lines.forEachIndexed { i, l ->
@@ -92,14 +95,15 @@ class PlanOps(private val context: Context) {
                 patientId = pid, rxText = l.rxText, drugId = l.drug!!.id, drugName = l.drug.name, genericSalt = l.drug.saltKey, doseCount = l.count!!,
                 slot = l.slot!!, meal = l.meal!!, freq = l.freq!!, weekday = l.weekday, durationDays = l.days!!, badge = l.badge,
                 pillPhoto = l.pillPhoto, strip = l.strip, voiceClip = clips[i].path, lookSignature = l.look, teachBack = l.teachBack,
-                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now
+                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now, voiceNote = l.voiceNote
             ))
         }
         val at = System.currentTimeMillis()
         db.attention().resolveAll(pid, Issue.REFILL_GUARD, at)
         db.attention().resolveAll(pid, Issue.TEACH_BACK, at)
+        db.attention().resolveAll(pid, Issue.REFILL_DUE, at)
         lines.filter { it.teachBack == TeachBack.VOICE_LED }.forEach { repo.raise(saved, Issue.TEACH_BACK, it.drug!!.name) }
-        repo.audit(Actor.PHARMACIST, "PLAN_SENT", "patient" to pid, "lines" to lines.size, "seconds" to seconds, "voice" to clips.map { it.source }.distinct().joinToString(),
+        repo.audit(Actor.PHARMACIST, "PLAN_SENT", "patient" to pid, "lines" to lines.size, "seconds" to seconds, "language" to lang.code, "voice" to clips.map { it.source }.distinct().joinToString(),
             "plan" to lines.joinToString(" | ") { "${it.drug!!.name} x${it.count} ${it.slot} ${it.meal} ${it.freq} ${it.days}d" })
         app.scheduler.tick()
         pid

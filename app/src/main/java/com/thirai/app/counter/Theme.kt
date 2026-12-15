@@ -1,5 +1,6 @@
 package com.thirai.app.counter
 
+import com.thirai.app.lang.trIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -93,14 +94,16 @@ private val Type = Typography(
     labelLarge = style(16, 20, FontWeight.SemiBold), labelMedium = style(14, 18, FontWeight.Medium), labelSmall = style(12, 16, FontWeight.Medium)
 )
 
-val LocalTamil = compositionLocalOf { false }
+/** The counter's UI language: "en", or the code of a file in assets/lang. */
+val LocalLang = compositionLocalOf { "en" }
 
 /** Bilingual text, kept side by side so the two versions cannot drift apart. */
 @Composable
-fun tr(en: String, ta: String): String = if (LocalTamil.current) ta else en
+fun tr(en: String, ta: String): String = trIn(LocalLang.current, en, ta)
+
 
 @Composable
-fun ThiraiTheme(tamil: Boolean, content: @Composable () -> Unit) {
+fun ThiraiTheme(lang: String, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Ink.Leaf, onPrimary = Color.White, primaryContainer = Ink.LeafSoft, onPrimaryContainer = Ink.Leaf,
@@ -109,7 +112,7 @@ fun ThiraiTheme(tamil: Boolean, content: @Composable () -> Unit) {
             surfaceVariant = Color(0xFFF1EDE5), onSurfaceVariant = Ink.Muted, outline = Color(0xFFB9B3A6), outlineVariant = Ink.Line,
             surfaceContainerLow = Ink.Ivory, surfaceContainer = Ink.Ivory, surfaceContainerHigh = Ink.Paper, surfaceContainerHighest = Ink.Paper
         ), typography = Type
-    ) { androidx.compose.runtime.CompositionLocalProvider(LocalTamil provides tamil, content = content) }
+    ) { androidx.compose.runtime.CompositionLocalProvider(LocalLang provides lang, content = content) }
 }
 
 @Composable
