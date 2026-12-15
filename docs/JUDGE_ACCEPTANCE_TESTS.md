@@ -13,7 +13,7 @@ Results on commit 4e60f1a. Anything that needs a phone or API keys was not run a
 | AT-07 | Migration SQL matches schema 2 | None | `RolesAndUploadTest.migrationMatchesTheExportedSchema` | Same SQL | As expected | PASS | `data/Migrations.kt` |
 | AT-16 | Meal check outcomes | None | `MealGateTest` | After-food waits for the meal; before-food is shown, and flagged if eaten | 2 of 2 passed | PASS | `patient/MealGate.kt` |
 | AT-17 | Meal check on the lock screen | Phone | Fire a stage dose, tap the empty plate on an after-food dose | Card closes and returns with the 15-minute repeat; no text on screen | Not run | BLOCKED / NOT RUN | `patient/MealCheck.kt` |
-| AT-08 | First launch creates the pharmacist | Phone | Install, open, create name and PIN | Counter opens | Not run | BLOCKED / NOT RUN | |
+| AT-08 | First launch asks who is using the phone, then creates the pharmacist | Phone | Install, open, choose Pharmacist, create name and PIN | Welcome and role choice first; counter opens after the PIN; Guardian explains setup at Send | Not run | BLOCKED / NOT RUN | |
 | AT-09 | Guardian PIN at Send, guardian home | Phone | Demo plan, Send, guardian PIN, sign out, sign in as guardian | Read-only home for one patient | Not run | BLOCKED / NOT RUN | |
 | AT-10 | Upload .xlsx and .csv on a phone | Phone | Share template, Upload a file | Lines in Check with flags | Not run | BLOCKED / NOT RUN | |
 | AT-11 | Dose card over the lock screen, no text | Phone | Lock and fire a dose in 5 seconds | Card with pictures and voice only | Not run | BLOCKED / NOT RUN | |

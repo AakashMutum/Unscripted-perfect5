@@ -86,8 +86,17 @@ fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         val chosen = who
         val mine = list.filter { it.role == role }
+        // First launch: no pharmacist yet. The phone still asks who is using it before any setup.
+        val firstTime = list.none { it.role == Role.PHARMACIST }
         when {
-            list.none { it.role == Role.PHARMACIST } -> FirstPharmacist(auth)
+            firstTime && role == Role.PHARMACIST -> { Back { role = null }; FirstPharmacist(auth) }
+            firstTime && role == Role.GUARDIAN -> {
+                Back { role = null }
+                Text(tr("Guardian", "பாதுகாவலர்"), style = MaterialTheme.typography.headlineSmall)
+                Card(Modifier.widthIn(max = 520.dp)) {
+                    Text(tr("The pharmacist sets you up. When they send the patient's plan, they hand you the phone to choose your own PIN.", "மருந்தாளர் உங்களைச் சேர்ப்பார். நோயாளியின் திட்டத்தை அனுப்பும்போது, உங்கள் PIN-ஐத் தேர்ந்தெடுக்க போனை உங்களிடம் தருவார்."), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
             chosen != null -> PinEntry(auth, chosen) { who = null; if (mine.size <= 1) role = null }
             role != null -> {
                 Back { role = null }
@@ -96,12 +105,15 @@ fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit
                 if (mine.size == 1) LaunchedEffect(Unit) { who = mine.single() }
             }
             else -> {
+                if (firstTime) Text(tr("Welcome. THIRAI turns a prescription into pictures and voice the patient can follow.", "வணக்கம். THIRAI மருந்துச் சீட்டை நோயாளி பின்பற்றக்கூடிய படங்களாகவும் குரலாகவும் மாற்றுகிறது."),
+                    textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
                 Text(tr("Who is using the phone?", "போனை யார் பயன்படுத்துகிறார்?"), style = MaterialTheme.typography.headlineSmall)
-                Choice(tr("Pharmacist", "மருந்தாளர்"), tr("Prescriptions, checks and sending the plan", "சீட்டு, சரிபார்ப்பு, திட்டம் அனுப்புதல்"), painterResource(R.drawable.ic_dose)) { role = Role.PHARMACIST }
+                Choice(tr("Pharmacist", "மருந்தாளர்"), if (firstTime) tr("First time here: set up the pharmacist account", "முதல் முறை: மருந்தாளர் கணக்கை அமைக்கவும்")
+                    else tr("Prescriptions, checks and sending the plan", "சீட்டு, சரிபார்ப்பு, திட்டம் அனுப்புதல்"), painterResource(R.drawable.ic_dose)) { role = Role.PHARMACIST }
                 val guardians = list.any { it.role == Role.GUARDIAN }
                 Choice(tr("Guardian", "பாதுகாவலர்"), if (guardians) tr("See the plan, the week and any alerts", "திட்டம், வாரம், எச்சரிக்கைகளைப் பார்க்க")
                     else tr("No guardian yet. The pharmacist adds one when sending a plan.", "இன்னும் பாதுகாவலர் இல்லை. திட்டம் அனுப்பும்போது மருந்தாளர் சேர்ப்பார்."),
-                    rememberVectorPainter(Icons.Default.Person), enabled = guardians) { role = Role.GUARDIAN }
+                    rememberVectorPainter(Icons.Default.Person), enabled = guardians || firstTime) { role = Role.GUARDIAN }
                 Text(tr("The patient never signs in. The dose picture opens by itself at each dose.", "நோயாளி உள்நுழைய வேண்டாம். ஒவ்வொரு வேளையிலும் படம் தானாகத் திறக்கும்."),
                     color = Ink.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             }

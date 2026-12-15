@@ -23,7 +23,7 @@ The picture on the lock screen is built from a photo of the patient's real table
 | Guardian | Own PIN, set at Send | Only their patient: the pictures, today, the last 7 days, alerts (resolve), the phone checklist. Cannot change medicines or doses |
 | Patient | Never | The dose card opens by itself over the lock screen, with no words |
 
-On first launch there are no accounts, so the app asks for the first pharmacist and a PIN. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
+On first launch there are no accounts. The app welcomes the user and asks who is using the phone. **Pharmacist** sets up the first pharmacist account with a name and PIN. **Guardian** explains that the pharmacist sets the guardian up at Send, when the guardian picks their own PIN. After that, each person stays signed in until they sign out or the app spends 15 minutes in the background. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
 
 ## Architecture
 
@@ -220,7 +220,7 @@ Or copy `THIRAI.apk` to the phone and open it.
 
 Tap the lightning icon for every stage control.
 
-0. Sign in as the pharmacist (first launch: create the pharmacist and PIN).
+0. Sign in as the pharmacist (first launch: choose Pharmacist, then create the name and PIN).
 1. **Load the offline demo plan.** The guardian name is prefilled. Three lines are amber on purpose: two have no food timing written, the D3 has no time of day, and the two reads disagree on half a tablet.
 2. Follow the green bar at the bottom. It always opens the next unfinished thing.
 3. In **Prove**, tap **Plant an error** to show Mirror Check refusing a weekly drug drawn as daily.
