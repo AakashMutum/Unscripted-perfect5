@@ -267,7 +267,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-Verified on commit 4e60f1a:
+Verified on commit 5e1e670:
 
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease` ran: 37 of 37 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `AccountsTest` 5, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2), and `assembleDebug` and `assembleRelease` succeeded.
 
