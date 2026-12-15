@@ -4,6 +4,8 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
 
 The picture on the lock screen is built from a photo of the patient's real tablet, taken at the counter. The tablet is cut out of the photo (`imaging/PillCutout.kt`) and drawn into the dose strip (`imaging/ImageCompositor.kt`), which is what the lock screen, the dose notification and the guardian's view all show. The patient matches the picture to the tablet in their hand, not to a name they cannot read.
 
+**Try it:** download the latest APK from [Releases](https://github.com/AakashMutum/Unscripted-perfect5/releases/latest) on an Android phone (Android 8 or newer) and open it. Allow installs from your browser or Files app if Android asks. If Play Protect warns, tap **More details**, then **Install anyway**: it warns because the app comes from outside the Play Store and can send SMS and make calls, which it uses to text the guardian and to let the patient call the pharmacist.
+
 **Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
 
 <p align="center">

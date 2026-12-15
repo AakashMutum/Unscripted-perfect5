@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish, for example v1.1.0'
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests and release build
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/THIRAI-release.apk "THIRAI-${TAG}.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: THIRAI ${{ env.TAG }}
+          files: THIRAI-${{ env.TAG }}.apk
+          body: |
+            ## Install on an Android phone
+
+            1. Open this page on the phone and tap **THIRAI-${{ env.TAG }}.apk** under Assets.
+            2. Open the downloaded file. If Android asks, allow installs from this source (your browser or Files app), then go back and tap **Install**.
+            3. If Google Play Protect warns about the app, tap **More details**, then **Install anyway**.
+
+            Play Protect warns because the app is installed from outside the Play Store and can send SMS and make calls: it texts the guardian and the patient's red button calls the pharmacist. Both are permissions the app asks for in Setup.
+
+            Then open THIRAI, choose **Pharmacist**, create an account, and follow the stage script in the README.
+
+            Android 8 or newer. The APK is signed with a development key for testing; it is not a Play Store release.
