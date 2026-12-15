@@ -57,26 +57,31 @@ import com.thirai.app.counter.Tone
 import com.thirai.app.counter.tr
 import com.thirai.app.data.Account
 import com.thirai.app.data.Role
+import com.thirai.app.lang.Languages
 import kotlinx.coroutines.delay
 
 /** Green bar with the name and the language switch, shared by the login screen and the guardian home. */
 @Composable
-fun Header(title: String, tamil: Boolean, setLanguage: (Boolean) -> Unit, trailing: @Composable RowScope.() -> Unit = {}) =
+fun Header(title: String, lang: String, setLanguage: (String) -> Unit, trailing: @Composable RowScope.() -> Unit = {}) =
     Row(Modifier.fillMaxWidth().background(Ink.Leaf).statusBarsPadding().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), Color.White, style = MaterialTheme.typography.headlineMedium)
-        Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.14f))) {
-            for ((ta, label) in listOf(false to "EN", true to "த")) Text(label, Modifier.clip(RoundedCornerShape(12.dp)).background(if (tamil == ta) Ink.Ivory else Color.Transparent)
-                .clickable { setLanguage(ta) }.padding(horizontal = 12.dp, vertical = 9.dp), if (tamil == ta) Ink.Leaf else Color.White, style = MaterialTheme.typography.labelLarge)
-        }
+        LanguageSwitch(lang, setLanguage)
         trailing()
     }
 
+/** EN, then one button per file in assets/lang. A new language file adds its button here by itself. */
 @Composable
-fun LoginScreen(auth: AuthViewModel, tamil: Boolean, setLanguage: (Boolean) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
+fun LanguageSwitch(lang: String, setLanguage: (String) -> Unit) = Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.14f))) {
+    for ((code, label) in listOf("en" to "EN") + Languages.all().map { it.code to it.label }) Text(label, Modifier.clip(RoundedCornerShape(12.dp)).background(if (lang == code) Ink.Ivory else Color.Transparent)
+        .clickable { setLanguage(code) }.padding(horizontal = 12.dp, vertical = 9.dp), if (lang == code) Ink.Leaf else Color.White, style = MaterialTheme.typography.labelLarge)
+}
+
+@Composable
+fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
     val all by auth.accounts.collectAsStateWithLifecycle(null)
     var role by remember { mutableStateOf<Role?>(null) }
     var who by remember { mutableStateOf<Account?>(null) }
-    Header(tr("THIRAI", "திரை"), tamil, setLanguage)
+    Header(tr("THIRAI", "திரை"), lang, setLanguage)
     val list = all ?: return@Column
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         val chosen = who

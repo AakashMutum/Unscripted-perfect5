@@ -9,6 +9,7 @@ import android.content.Intent
 import android.util.Log
 import com.thirai.app.R
 import com.thirai.app.counter.MainActivity
+import com.thirai.app.counter.trIn
 import com.thirai.app.data.Issue
 import com.thirai.app.data.Patient
 import com.thirai.app.thirai
@@ -32,14 +33,11 @@ object GuardianAlert {
 
     fun post(context: Context, patient: Patient, issue: Issue, detail: String) {
         val app = context.applicationContext
-        val ta = app.thirai.prefs.tamil
+        val lang = app.thirai.prefs.uiLanguage
         val (title, body) = when (issue) {
-            Issue.SOS -> if (ta) "${patient.name} உதவி கேட்டார்" to "$detail வேளையில் சிவப்பு பட்டன் அழுத்தப்பட்டது."
-                else "${patient.name} pressed the help button" to "During the $detail dose."
-            Issue.ATE_FIRST -> if (ta) "${patient.name} சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்" to "$detail பற்றி மருந்தாளரிடம் கேளுங்கள்."
-                else "${patient.name} ate before a before-food tablet" to "Check with the pharmacist about $detail."
-            else -> if (ta) "${patient.name}: $detail இரண்டு முறை தவறியது" to "தொடர்ந்து இரண்டு வேளை எடுக்கவில்லை. பார்க்கத் திறக்கவும்."
-                else "${patient.name} missed $detail twice" to "Two doses in a row were not taken. Open to see the week."
+            Issue.SOS -> trIn(lang, "${patient.name} pressed the help button", "${patient.name} உதவி கேட்டார்") to trIn(lang, "During the $detail dose.", "$detail வேளையில் சிவப்பு பட்டன் அழுத்தப்பட்டது.")
+            Issue.ATE_FIRST -> trIn(lang, "${patient.name} ate before a before-food tablet", "${patient.name} சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்") to trIn(lang, "Check with the pharmacist about $detail.", "$detail பற்றி மருந்தாளரிடம் கேளுங்கள்.")
+            else -> trIn(lang, "${patient.name} missed $detail twice", "${patient.name}: $detail இரண்டு முறை தவறியது") to trIn(lang, "Two doses in a row were not taken. Open to see the week.", "தொடர்ந்து இரண்டு வேளை எடுக்கவில்லை. பார்க்கத் திறக்கவும்.")
         }
         val open = Intent(app, MainActivity::class.java).putExtra(EXTRA_PATIENT, patient.id)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

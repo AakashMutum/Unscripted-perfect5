@@ -1,6 +1,7 @@
 {
   "code": "hi",
   "nativeName": "हिन्दी",
+  "label": "हि",
   "englishName": "Hindi",
   "order": 2,
   "ttsLocale": "hi-IN",
@@ -321,6 +322,12 @@
     "Loading the demo plan": "डेमो योजना खुल रही है",
     "Stopping all doses": "सभी खुराकें रोकी जा रही हैं",
     "Getting the dose ready": "खुराक तैयार हो रही है",
-    "Adding a week of sample doses": "एक हफ़्ते की नमूना खुराकें जोड़ी जा रही हैं"
+    "Adding a week of sample doses": "एक हफ़्ते की नमूना खुराकें जोड़ी जा रही हैं",
+    "${patient.name} pressed the help button": "${patient.name} ने मदद बटन दबाया",
+    "During the $detail dose.": "$detail की खुराक के समय।",
+    "${patient.name} ate before a before-food tablet": "${patient.name} ने खाने से पहले वाली गोली से पहले खाना खा लिया",
+    "Check with the pharmacist about $detail.": "$detail के बारे में फार्मासिस्ट से पूछें।",
+    "${patient.name} missed $detail twice": "${patient.name} ने $detail दो बार छोड़ी",
+    "Two doses in a row were not taken. Open to see the week.": "लगातार दो खुराकें नहीं ली गईं। हफ़्ता देखने के लिए खोलें।"
   }
 }

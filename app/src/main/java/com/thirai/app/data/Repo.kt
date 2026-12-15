@@ -54,9 +54,10 @@ class Repo(context: Context) {
 /** App settings. Service keys come only from local.properties at build time and never appear in the app. */
 class Prefs(context: Context) {
     private val sp = context.applicationContext.getSharedPreferences("thirai", Context.MODE_PRIVATE)
-    var tamil: Boolean
-        get() = sp.getBoolean("tamil", false)
-        set(v) = sp.edit().putBoolean("tamil", v).apply()
+    /** The counter's language: "en", or a code from assets/lang. Older installs kept only a Tamil switch. */
+    var uiLanguage: String
+        get() = sp.getString("uiLanguage", null) ?: if (sp.getBoolean("tamil", false)) "ta" else "en"
+        set(v) = sp.edit().putString("uiLanguage", v).apply()
     var pharmacistPhone: String
         get() = sp.getString("pharmacistPhone", "").orEmpty()
         set(v) = sp.edit().putString("pharmacistPhone", v.trim()).apply()

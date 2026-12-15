@@ -26,6 +26,7 @@ class ThiraiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.thirai.app.lang.Languages.init(assets)
         scheduler.createChannel()
         com.thirai.app.alarm.GuardianAlert.createChannel(this)
         scope.launch { scheduler.tick() }

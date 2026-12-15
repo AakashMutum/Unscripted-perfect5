@@ -9,6 +9,8 @@ import java.util.Locale
 data class Language(
     val code: String,
     val nativeName: String,
+    /** One or two letters for the language switch. */
+    val label: String,
     val englishName: String,
     val order: Int,
     val ttsLocale: Locale,

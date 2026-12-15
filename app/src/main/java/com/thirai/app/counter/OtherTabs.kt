@@ -130,7 +130,7 @@ internal fun Week(p: Patient, doses: List<Dose>, logs: List<DoseLog>, onRefill: 
     val days = (6L downTo 0L).map { today.minusDays(it) }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
         Box(Modifier.width(30.dp))
-        days.forEach { d -> Text(dayName(d.dayOfWeek.value).take(if (LocalTamil.current) 2 else 1), Modifier.weight(1f), Ink.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall) }
+        days.forEach { d -> Text(dayName(d.dayOfWeek.value).take(if (LocalLang.current == "en") 1 else 2), Modifier.weight(1f), Ink.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall) }
     }
     doses.sortedBy { it.slot }.forEach { d ->
         val mine = logs.filter { it.doseId == d.id }

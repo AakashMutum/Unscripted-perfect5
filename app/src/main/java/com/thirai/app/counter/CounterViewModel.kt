@@ -76,7 +76,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     val attention = repo.db.attention().watchOpen()
     val audit = repo.db.audit().watch()
 
-    var tamil by mutableStateOf(app.prefs.tamil); private set
+    var lang by mutableStateOf(app.prefs.uiLanguage); private set
     var tab by mutableStateOf(Tab.COUNTER)
     var step by mutableStateOf(Step.CAPTURE)
     var draft by mutableStateOf(Draft()); private set
@@ -93,7 +93,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     var guardianSetup by mutableStateOf<GuardianSetup?>(null)
     private var mirrorJob: Job? = null
 
-    fun setLanguage(ta: Boolean) { tamil = ta; app.prefs.tamil = ta }
+    fun setLanguage(code: String) { lang = code; app.prefs.uiLanguage = code }
     fun line(id: String?) = draft.lines.firstOrNull { it.id == id }
     val hasGemini get() = app.gemini.available
     val catalog get() = app.catalog

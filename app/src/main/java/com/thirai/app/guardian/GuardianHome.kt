@@ -74,7 +74,7 @@ class GuardianViewModel(application: Application) : AndroidViewModel(application
 }
 
 @Composable
-fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLanguage: (Boolean) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
+fun GuardianHome(account: Account, auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
     val vm: GuardianViewModel = viewModel()
     val pid = account.patientId ?: 0L
     val patient by remember(pid) { vm.patient(pid) }.collectAsStateWithLifecycle(null)
@@ -83,7 +83,7 @@ fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLangu
     val allLogs by vm.logs.collectAsStateWithLifecycle(emptyList())
     val logs = allLogs.filter { it.patientId == pid }
     var preview by remember { mutableStateOf<String?>(null) }
-    Header(tr("THIRAI", "திரை"), tamil, setLanguage)
+    Header(tr("THIRAI", "திரை"), lang, setLanguage)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) {
         Text(patient?.name ?: tr("Patient", "நோயாளி"), style = MaterialTheme.typography.headlineMedium)
         Text(tr("Signed in as ${account.name}, guardian. Only the pharmacist can change medicines or doses.", "${account.name}, பாதுகாவலர். மருந்து, அளவை மருந்தாளர் மட்டுமே மாற்ற முடியும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)

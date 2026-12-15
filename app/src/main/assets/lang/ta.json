@@ -1,6 +1,7 @@
 {
   "code": "ta",
   "nativeName": "தமிழ்",
+  "label": "த",
   "englishName": "Tamil",
   "order": 1,
   "ttsLocale": "ta-IN",

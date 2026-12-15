@@ -29,6 +29,7 @@ object Languages {
 
     fun all(): List<Language> = map().values.sortedBy { it.order }
     fun get(code: String?): Language = map()[code] ?: tamil
+    fun find(code: String?): Language? = map()[code]
     val tamil: Language get() = map().getValue(TAMIL)
 
     fun parse(text: String): Language {
@@ -36,7 +37,7 @@ object Languages {
         val cw = o.getJSONObject("countWords")
         val ui = o.optJSONObject("ui")
         return Language(
-            code = o.getString("code"), nativeName = o.getString("nativeName"), englishName = o.getString("englishName"), order = o.optInt("order", 99),
+            code = o.getString("code"), nativeName = o.getString("nativeName"), label = o.optString("label", o.getString("nativeName").take(1)), englishName = o.getString("englishName"), order = o.optInt("order", 99),
             ttsLocale = Locale.forLanguageTag(o.getString("ttsLocale")), speechLocale = o.getString("speechLocale"),
             before = o.getString("before"), after = o.getString("after"),
             countWords = cw.keys().asSequence().associate { it.toFloat() to cw.getString(it) },
