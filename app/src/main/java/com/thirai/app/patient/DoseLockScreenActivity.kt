@@ -88,6 +88,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.thirai.app.auth.HelpCall
 import com.thirai.app.alarm.Escalation
 import com.thirai.app.lang.Languages
 import com.thirai.app.R
@@ -206,8 +207,14 @@ class DoseLockScreenActivity : ComponentActivity() {
     private fun sos(d: DueDose) {
         buzz(longArrayOf(0, 250, 120, 250), intArrayOf(0, 255, 0, 255))
         thirai.scope.launch { thirai.repo.raise(d.patient, Issue.SOS, d.dose.drugName, d.log.simulated) }
-        val phone = thirai.prefs.pharmacistPhone.filter { it.isDigit() || it == '+' }
-        if (phone.isEmpty()) return
+        // The pharmacist who issued this plan first, then the number saved at the counter.
+        lifecycleScope.launch {
+            val issuer = d.dose.issuedBy.takeIf { it != 0L }?.let { thirai.repo.db.accounts().get(it) }
+            HelpCall.number(issuer?.phone, thirai.prefs.pharmacistPhone)?.let(::call)
+        }
+    }
+
+    private fun call(phone: String) {
         val direct = ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
         val call = Intent(if (direct) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
         runCatching {

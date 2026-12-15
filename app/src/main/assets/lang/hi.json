@@ -364,6 +364,7 @@
     "That username is already used on this phone. Choose another.": "यह यूज़रनेम इस फ़ोन पर पहले से है। दूसरा चुनें।",
     "The pharmacy and area are shown to the guardian on every plan you send.": "आपकी भेजी हर योजना पर अभिभावक को फार्मेसी और इलाका दिखेगा।",
     "Username": "यूज़रनेम",
-    "Wrong username or PIN. $it tries left before a 30 second wait.": "यूज़रनेम या PIN गलत है। 30 सेकंड रुकने से पहले $it कोशिशें बाकी।"
+    "Wrong username or PIN. $it tries left before a 30 second wait.": "यूज़रनेम या PIN गलत है। 30 सेकंड रुकने से पहले $it कोशिशें बाकी।",
+    "Plan from ${Issuer.label(a.name, a.pharmacy, a.area)}": "योजना भेजने वाले: ${Issuer.label(a.name, a.pharmacy, a.area)}"
   }
 }

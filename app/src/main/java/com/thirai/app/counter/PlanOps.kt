@@ -87,6 +87,7 @@ class PlanOps(private val context: Context) {
         val now = System.currentTimeMillis()
         // Make every sound file before touching the old plan, so a refill never leaves the patient with no plan.
         val lang = Languages.get(patient.language)
+        val issuer = app.accounts.current()?.takeIf { it.role == com.thirai.app.data.Role.PHARMACIST }?.id ?: 0L
         val clips = lines.map { app.voice.doseClip(it.meal!!, it.count!!, lang) }
         db.logs().clearPending(pid)
         db.doses().retire(pid)
@@ -95,7 +96,7 @@ class PlanOps(private val context: Context) {
                 patientId = pid, rxText = l.rxText, drugId = l.drug!!.id, drugName = l.drug.name, genericSalt = l.drug.saltKey, doseCount = l.count!!,
                 slot = l.slot!!, meal = l.meal!!, freq = l.freq!!, weekday = l.weekday, durationDays = l.days!!, badge = l.badge,
                 pillPhoto = l.pillPhoto, strip = l.strip, voiceClip = clips[i].path, lookSignature = l.look, teachBack = l.teachBack,
-                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now, voiceNote = l.voiceNote
+                mirrorEngine = l.mirrorEngine, mirrorReport = l.mirrorReport, startAt = now, voiceNote = l.voiceNote, issuedBy = issuer
             ))
         }
         val at = System.currentTimeMillis()
@@ -103,7 +104,7 @@ class PlanOps(private val context: Context) {
         db.attention().resolveAll(pid, Issue.TEACH_BACK, at)
         db.attention().resolveAll(pid, Issue.REFILL_DUE, at)
         lines.filter { it.teachBack == TeachBack.VOICE_LED }.forEach { repo.raise(saved, Issue.TEACH_BACK, it.drug!!.name) }
-        repo.audit(Actor.PHARMACIST, "PLAN_SENT", "patient" to pid, "lines" to lines.size, "seconds" to seconds, "language" to lang.code, "voice" to clips.map { it.source }.distinct().joinToString(),
+        repo.audit(Actor.PHARMACIST, "PLAN_SENT", "patient" to pid, "lines" to lines.size, "seconds" to seconds, "language" to lang.code, "issuedBy" to issuer, "voice" to clips.map { it.source }.distinct().joinToString(),
             "plan" to lines.joinToString(" | ") { "${it.drug!!.name} x${it.count} ${it.slot} ${it.meal} ${it.freq} ${it.days}d" })
         app.scheduler.tick()
         pid

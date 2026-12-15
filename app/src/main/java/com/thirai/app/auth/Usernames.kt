@@ -25,3 +25,8 @@ object HelpCall {
     fun number(issuerPhone: String?, counterPhone: String): String? =
         listOfNotNull(issuerPhone, counterPhone).map { p -> p.filter { it.isDigit() || it == '+' } }.firstOrNull { it.count(Char::isDigit) >= 3 }
 }
+
+/** How the pharmacist who issued a plan is named to the guardian and on the week card. */
+object Issuer {
+    fun label(name: String, pharmacy: String, area: String): String = listOf(name, pharmacy, area).map(String::trim).filter(String::isNotEmpty).joinToString(", ")
+}
