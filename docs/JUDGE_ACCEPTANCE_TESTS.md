@@ -1,10 +1,10 @@
 # Judge acceptance tests
 
-Results from the build before the language and alert round; rows AT-18 onwards cover that round and have not been run yet. Anything that needs a phone or API keys was not run and is marked BLOCKED / NOT RUN, never as a pass.
+Results on commit 4e60f1a. Anything that needs a phone or API keys was not run and is marked BLOCKED / NOT RUN, never as a pass.
 
 | ID | Scenario | Preconditions | Steps | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|---|
-| AT-01 | Unit tests | JDK 17 or newer, Android SDK 36 | `./gradlew :app:testDebugUnitTest` | All pass | 22 of 22 passed (SafetyTest 15, RolesAndUploadTest 5, MealGateTest 2) | PASS | `app/src/test/` |
+| AT-01 | Unit tests | JDK 17 or newer, Android SDK 36 | `./gradlew :app:testDebugUnitTest` | All pass | 32 of 32 passed (SafetyTest 15, RolesAndUploadTest 6, NewFeaturesTest 5, LanguagesTest 4, MealGateTest 2) | PASS | `app/src/test/` |
 | AT-02 | Debug build | Same | `./gradlew :app:assembleDebug` | APK built | Succeeded | PASS | `app/build/outputs/apk/debug/` |
 | AT-03 | Spreadsheet templates read like the demo | None | `RolesAndUploadTest.templatesReadTheSameAsTheDemo` | 4 lines, catalogue matches, no flags | As expected | PASS | `safety/SheetReader.kt` |
 | AT-04 | 1-0-1 pattern and blank food | None | `RolesAndUploadTest.patternGivesOneLinePerTimeAndBlankFoodStaysAmber` | One line per time, food amber | As expected | PASS | same |
@@ -21,9 +21,9 @@ Results from the build before the language and alert round; rows AT-18 onwards c
 | AT-13 | Alarms after reboot and the 1 to 2 migration | Phone with a version 1 install | Install over it, reboot | Plan kept, alarms resume | Not run | BLOCKED / NOT RUN | |
 | AT-14 | Photo read with Gemini | Phone, Gemini key | Photograph a prescription | Two reads merged and flagged | Not run | BLOCKED / NOT RUN | |
 | AT-15 | Device tests | Phone | `./gradlew :app:connectedDebugAndroidTest` | Pass | Not run | BLOCKED / NOT RUN | `app/src/androidTest/` |
-| AT-18 | Languages load, Hindi lines exact, Hindi covers the counter | None | `LanguagesTest` | 4 of 4 pass | Not run | NOT RUN | `lang/`, `assets/lang/` |
-| AT-19 | Hindi teach-back, refill countdown, escalation, SMS text, feeling | None | `NewFeaturesTest` | 5 of 5 pass | Not run | NOT RUN | `voice/TeachBackGrader.kt`, `alarm/` |
-| AT-20 | Schema 3 defaults and migration 2 to 3 | None | `RolesAndUploadTest.versionThreeAddsLanguageAndVoiceNoteWithDefaults` | Pass | Not run | NOT RUN | `data/Migrations.kt` |
+| AT-18 | Languages load, Hindi lines exact, Hindi covers the counter | None | `LanguagesTest` | 4 of 4 pass | 4 of 4 passed | PASS | `lang/`, `assets/lang/` |
+| AT-19 | Hindi teach-back, refill countdown, escalation, SMS text, feeling | None | `NewFeaturesTest` | 5 of 5 pass | 5 of 5 passed | PASS | `voice/TeachBackGrader.kt`, `alarm/` |
+| AT-20 | Schema 3 defaults and migration 2 to 3 | None | `RolesAndUploadTest.versionThreeAddsLanguageAndVoiceNoteWithDefaults` | Pass | Passed | PASS | `data/Migrations.kt` |
 | AT-21 | Hindi patient end to end | Phone | Pick हिन्दी on the patient card, teach-back, Send, fire a dose | Hindi question, teach-back, dose line and feeling question | Not run | BLOCKED / NOT RUN | |
 | AT-22 | Guardian SMS | Phone with a SIM, SMS allowed, guardian number saved | Simulate 2 missed doses | One SMS in English then the patient's language; audit shows GUARDIAN_SMS_SENT | Not run | BLOCKED / NOT RUN | `alarm/GuardianSms.kt` |
 | AT-23 | Escalating alarm | Phone | Fire a dose and do not tick for a minute | Louder chime and longer buzz every 20 seconds; volume restored after | Not run | BLOCKED / NOT RUN | `alarm/Escalation.kt` |

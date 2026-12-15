@@ -110,13 +110,12 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-Verified before the language and alert round:
+Verified on commit 4e60f1a:
 
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 22 of 22 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5, `MealGateTest` 2) and `assembleDebug` succeeded.
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 32 of 32 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2) and `assembleDebug` succeeded.
 
 Not verified:
 
-- The language and alert round (Hindi, guardian SMS, voice notes, escalation, refill countdown, the feeling check, database version 3) and its new tests (`LanguagesTest`, `NewFeaturesTest`, the version 3 schema test) have not been built or run yet.
 - Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
 - `./gradlew :app:connectedDebugAndroidTest` was not run.
 - The guardian notification is posted on the phone the app runs on. Only the SMS reaches another phone, and no SMS has been sent in a test yet.
