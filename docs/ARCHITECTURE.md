@@ -16,11 +16,15 @@ flowchart LR
   ai --> merge["safety: DualRead.merge, flags, SafetyEngine"]
   sheet --> merge
   Prove --> imaging["imaging: strips, Mirror Check"]
-  Prove --> voice["voice: Tamil lines, teach-back"]
+  Prove --> voice["voice: lines in the patient's language, teach-back, pharmacist note"]
+  lang["lang: assets/lang/*.json"] --> voice
+  lang --> counter
   Send --> data["data: Room"]
   data --> alarm["alarm: AlarmScheduler, BootReceiver"]
   alarm --> patient["patient: DoseLockScreenActivity (no text)"]
   alarm --> galert["GuardianAlert notification"]
+  alarm --> sms["GuardianSms"]
+  alarm --> refill["Refill countdown"]
   galert --> guardian
 ```
 
@@ -42,9 +46,10 @@ sequenceDiagram
   App->>Al: plan saved, next exact alarm
   Al->>Pa: "have you eaten?" full or empty plate
   Pa->>Al: not yet (after-food): wait for the 15-minute repeat
-  Al->>Pa: dose card over the lock screen
+  Al->>Pa: dose card over the lock screen, louder every 20 seconds
   Pa->>Al: taken, or no answer for 2 hours
-  Al->>Gu: two missed in a row, SOS, or ate before a before-food tablet: guardian alert
+  Al->>Pa: "how are you feeling?" three faces
+  Al->>Gu: two missed in a row, SOS, ate first, refill due, or unwell: notification and SMS
 ```
 
 ## Roles
@@ -58,7 +63,7 @@ sequenceDiagram
 | Resolve alerts | all | own patient | no |
 | Audit log, stage controls | yes | no | no |
 
-## Room schema (version 2)
+## Room schema (version 3)
 
 ```mermaid
 erDiagram
@@ -68,11 +73,15 @@ erDiagram
   patient ||--o| account : "guardian of"
   dose ||--o{ dose_log : occurrences
   account { long id string role string name string phone string pinHash string pinSalt long patientId long createdAt }
-  patient { long id string name int totem string familyPhone bool isDemo }
-  dose { long id long patientId string drugName float doseCount string slot string meal string freq int weekday int durationDays }
+  patient { long id string name int totem string familyPhone bool isDemo string language }
+  dose { long id long patientId string drugName float doseCount string slot string meal string freq int weekday int durationDays string voiceNote }
   dose_log { long id long doseId long patientId long scheduledAt string status }
   attention { long id long patientId string issue string detail long resolvedAt }
   audit { long id long at string actor string action string json }
 ```
 
-Migration 1 to 2 only creates `account` (`data/Migrations.kt`).
+Migration 1 to 2 only creates `account`. Migration 2 to 3 adds `patient.language` (default `ta`, so old patients keep Tamil) and `dose.voiceNote` (default empty). Both are in `data/Migrations.kt`.
+
+## Languages
+
+`lang/Languages.kt` loads every file in `assets/lang/` at start. A `Language` holds the dose sentences, the count words, the three questions, the locales for the phone's voice and the speech recogniser, and the counter strings. `VoiceLines.dose(meal, count, language)` fills the sentence; `VoiceEngine` caches each clip under the language code. English and Tamil counter strings sit side by side in the code (`tr(en, ta)`); other languages are looked up from English, with Kotlin placeholders such as `$left` carried across. See [`ADDING_A_LANGUAGE.md`](ADDING_A_LANGUAGE.md).

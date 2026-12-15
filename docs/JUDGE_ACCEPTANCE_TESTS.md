@@ -1,6 +1,6 @@
 # Judge acceptance tests
 
-Results on the branch head after the queue rename fix. Anything that needs a phone or API keys was not run and is marked BLOCKED / NOT RUN, never as a pass.
+Results from the build before the language and alert round; rows AT-18 onwards cover that round and have not been run yet. Anything that needs a phone or API keys was not run and is marked BLOCKED / NOT RUN, never as a pass.
 
 | ID | Scenario | Preconditions | Steps | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|---|
@@ -21,3 +21,12 @@ Results on the branch head after the queue rename fix. Anything that needs a pho
 | AT-13 | Alarms after reboot and the 1 to 2 migration | Phone with a version 1 install | Install over it, reboot | Plan kept, alarms resume | Not run | BLOCKED / NOT RUN | |
 | AT-14 | Photo read with Gemini | Phone, Gemini key | Photograph a prescription | Two reads merged and flagged | Not run | BLOCKED / NOT RUN | |
 | AT-15 | Device tests | Phone | `./gradlew :app:connectedDebugAndroidTest` | Pass | Not run | BLOCKED / NOT RUN | `app/src/androidTest/` |
+| AT-18 | Languages load, Hindi lines exact, Hindi covers the counter | None | `LanguagesTest` | 4 of 4 pass | Not run | NOT RUN | `lang/`, `assets/lang/` |
+| AT-19 | Hindi teach-back, refill countdown, escalation, SMS text, feeling | None | `NewFeaturesTest` | 5 of 5 pass | Not run | NOT RUN | `voice/TeachBackGrader.kt`, `alarm/` |
+| AT-20 | Schema 3 defaults and migration 2 to 3 | None | `RolesAndUploadTest.versionThreeAddsLanguageAndVoiceNoteWithDefaults` | Pass | Not run | NOT RUN | `data/Migrations.kt` |
+| AT-21 | Hindi patient end to end | Phone | Pick हिन्दी on the patient card, teach-back, Send, fire a dose | Hindi question, teach-back, dose line and feeling question | Not run | BLOCKED / NOT RUN | |
+| AT-22 | Guardian SMS | Phone with a SIM, SMS allowed, guardian number saved | Simulate 2 missed doses | One SMS in English then the patient's language; audit shows GUARDIAN_SMS_SENT | Not run | BLOCKED / NOT RUN | `alarm/GuardianSms.kt` |
+| AT-23 | Escalating alarm | Phone | Fire a dose and do not tick for a minute | Louder chime and longer buzz every 20 seconds; volume restored after | Not run | BLOCKED / NOT RUN | `alarm/Escalation.kt` |
+| AT-24 | Pharmacist voice note | Phone | Record a note on a line, Send, fire a dose | Note plays after the fixed sentence | Not run | BLOCKED / NOT RUN | `voice/VoiceNote.kt` |
+| AT-25 | Feeling check | Phone | Tick a dose, tap the sad face | Guardian alert FEELING_UNWELL; no answer closes in 20 seconds | Not run | BLOCKED / NOT RUN | `patient/FeelingCheck.kt` |
+| AT-26 | Migration 2 to 3 on a phone | Phone with a version 2 install | Install over it | Patients keep Tamil, doses keep alarms | Not run | BLOCKED / NOT RUN | `data/Migrations.kt` |

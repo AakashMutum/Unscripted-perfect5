@@ -1,6 +1,8 @@
 # THIRAI
 
-The prescription becomes the lock screen. A native Android app (Kotlin, Compose, Room, CameraX, OkHttp) with two sides: a bilingual pharmacist counter and a patient lock screen with no words.
+The prescription becomes the lock screen. A native Android app (Kotlin, Compose, Room, CameraX, OkHttp) with two sides: a pharmacist counter in English, Tamil or Hindi, and a patient lock screen with no words that speaks the patient's own language.
+
+The picture on the lock screen is built from a photo of the patient's real tablet, taken at the counter. The tablet is cut out of the photo (`imaging/PillCutout.kt`) and drawn into the dose strip (`imaging/ImageCompositor.kt`), which is what the lock screen, the dose notification and the guardian's view all show. The patient matches the picture to the tablet in their hand, not to a name they cannot read.
 
 **Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
 
@@ -11,7 +13,7 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
   <img src="https://img.shields.io/badge/minSdk-26-3DDC84.svg" alt="minSdk 26">
 </p>
 
-> More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
+> More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
 
 ## Who uses it
 
@@ -23,9 +25,27 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
 
 On first launch there are no accounts, so the app asks for the first pharmacist and a PIN. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
 
+## Languages
+
+Each patient has a language, chosen with chips on the Capture patient card: Tamil or Hindi today. The dose sentences, the "have you eaten?" and "how are you feeling?" questions, the teach-back question, the speech recogniser and the teach-back grader all follow it. The counter itself switches between English, Tamil and Hindi in the top bar. A language is one JSON file in `app/src/main/assets/lang/`; [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md) shows how to add Telugu or any other. Patients saved before languages existed keep Tamil.
+
 ## Have you eaten?
 
-Before each dose card, the phone asks in Tamil whether the patient has eaten and shows two large plates, one full and one empty, with no words. After-food tablet and not eaten yet: the card waits and comes back with the 15-minute repeat (a dose still counts as missed after 2 hours). Before-food tablet and already eaten: the card still opens, because that is the pharmacist's call, and the guardian is told. The rules are in `patient/MealGate.kt`, the screen in `patient/MealCheck.kt`.
+Before each dose card, the phone asks in the patient's language whether the patient has eaten and shows two large plates, one full and one empty, with no words. After-food tablet and not eaten yet: the card waits and comes back with the 15-minute repeat (a dose still counts as missed after 2 hours). Before-food tablet and already eaten: the card still opens, because that is the pharmacist's call, and the guardian is told. The rules are in `patient/MealGate.kt`, the screen in `patient/MealCheck.kt`.
+
+## After the dose card opens
+
+- **Louder until answered.** Every 20 seconds without a tick, the card chimes and speaks again, one step louder on the alarm stream and with a longer buzz, up to full volume (`alarm/Escalation.kt`). The phone's alarm volume is put back when the card closes.
+- **The pharmacist's own voice.** On the Check step the pharmacist can record up to 15 seconds for any medicine ("this one makes you sleepy, take it at night"). It plays right after the fixed sentence on every dose card.
+- **How are you feeling?** After the last tick, three faces (happy, neutral, sad) and the spoken question. A sad face tells the guardian. No answer in 20 seconds closes the card; every answer, including none, is audited.
+
+## Guardian alerts
+
+The guardian hears about five things: two missed doses in a row, the red help button, eating before a before-food tablet, a medicine running out, and a sad face after a dose.
+
+- **Notification** on the guardian's phone when they have an account, hidden on the lock screen, opening only after their PIN.
+- **SMS** to the guardian number saved on the patient card, when the phone has allowed SMS in Setup. The text is in English and then the patient's language, so it works on a basic phone with no app. Every SMS is audited as sent, or skipped with the reason (no number, not allowed, failed). Stage events start the text with "THIRAI (demo)".
+- **Refill countdown.** For courses of two weeks or more, a refill alert is raised once, three days before the last dose (`alarm/Refill.kt`). Short courses such as antibiotics are meant to end and never ask. The guardian home shows days left beside each medicine.
 
 ## Upload a prescription file
 
@@ -59,8 +79,11 @@ Tap the lightning icon for every stage control.
 4. Do the teach-back with the mic or the answer chips. Two wrong answers make that picture voice-led.
 5. **Send**, hand the phone over so the guardian picks a PIN, then **Lock and fire a dose in 5 seconds**, and press the power button. When the card fires, tap the full or empty plate.
 6. Tap the dose card with three fingers for the judge's X-Ray.
-7. **Simulate 2 missed doses**: the guardian alert appears. Sign out, sign in as the guardian and see the alert, today and the week.
-8. **Upload a file**: share the template, then upload it. The four lines land in Check with the same flags as a photo.
+7. After the tick, the three faces appear. Tap the sad face: the guardian alert appears in Attention.
+8. **Simulate 2 missed doses**: the guardian alert appears. Sign out, sign in as the guardian and see the alert, today, days left and the week.
+9. **Simulate a medicine running out**: the refill alert appears for the pharmacist and the guardian.
+10. **Upload a file**: share the template, then upload it. The four lines land in Check with the same flags as a photo.
+11. To show Hindi, pick हिन्दी on the patient card before Send. The teach-back, the dose card and the questions are then in Hindi.
 
 After rehearsing, use **Setup > Stop all doses**. Otherwise the demo patient's real dose times keep ringing on the phone. Sending a plan or firing a stage dose starts them again.
 
@@ -71,7 +94,7 @@ Keys never appear in the app. Put them in `local.properties` on the Mac, after `
 The keys are compiled into the APK, and anyone who has the APK file can extract them. That is fine for a demo phone. Use restricted keys with a spending limit, and do not hand out an APK that contains them. A public release needs a small server that holds the keys instead.
 
 - **Gemini**: reads prescriptions, counts the bag, runs the blind Mirror Check. It uses `gemini-3.5-flash-lite`, and moves to 3.1 Flash-Lite or 3.7 Flash by itself when a model is busy or gone.
-- **ElevenLabs**: nicer Tamil voice. Without it the app uses the phone's Tamil voice, then clips shipped in the app, then tones.
+- **ElevenLabs**: nicer voice in the patient's language. Without it the app uses the phone's own voice for that language, then (Tamil only) clips shipped in the app, then tones.
 
 ## Build and test
 
@@ -87,15 +110,17 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-Verified on the branch head after the queue rename fix:
+Verified before the language and alert round:
 
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 22 of 22 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 5, `MealGateTest` 2) and `assembleDebug` succeeded.
 
 Not verified:
 
+- The language and alert round (Hindi, guardian SMS, voice notes, escalation, refill countdown, the feeling check, database version 3) and its new tests (`LanguagesTest`, `NewFeaturesTest`, the version 3 schema test) have not been built or run yet.
 - Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
 - `./gradlew :app:connectedDebugAndroidTest` was not run.
-- The guardian alert is posted on the phone the app runs on. Nothing is sent to another phone.
+- The guardian notification is posted on the phone the app runs on. Only the SMS reaches another phone, and no SMS has been sent in a test yet.
+- The Hindi sentences and the Hindi teach-back patterns have not been reviewed by a native speaker with patients.
 
 ## Limits to know
 
@@ -107,6 +132,7 @@ Not verified:
 - Mirror Check always uses the on-device reader, and any difference it finds blocks Send. With a Gemini key, Gemini gives a second opinion, which blocks only if two models report the same difference.
 - A medicine that is not in the list can be added by name. The app cannot check it for bans or quality alerts, so the pharmacist has to tick that they checked it.
 - A dose counts as missed two hours after its time.
+- SMS uses the phone's default SIM and normal SMS charges apply. Android may ask the user to confirm SMS permission, and some carriers delay messages.
 - The shipped Tamil clips were made with the macOS "Vani" voice, for demo use. Replace them (`app/src/main/res/raw`) before any commercial release.
 
 The code is under the MIT licence ([`LICENSE`](LICENSE)). The font is Mukta Malar, under the SIL Open Font License (`licenses/`).
