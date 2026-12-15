@@ -40,9 +40,11 @@ sequenceDiagram
   Ph->>App: Send
   App->>Gu: guardian sets own PIN
   App->>Al: plan saved, next exact alarm
+  Al->>Pa: "have you eaten?" full or empty plate
+  Pa->>Al: not yet (after-food): wait for the 15-minute repeat
   Al->>Pa: dose card over the lock screen
   Pa->>Al: taken, or no answer for 2 hours
-  Al->>Gu: two missed in a row or SOS: guardian alert
+  Al->>Gu: two missed in a row, SOS, or ate before a before-food tablet: guardian alert
 ```
 
 ## Roles

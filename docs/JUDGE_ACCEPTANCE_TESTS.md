@@ -11,6 +11,8 @@ Results on commit `f65fd61`. Anything that needs a phone or API keys was not run
 | AT-05 | Unreadable cells and unknown medicine | None | `RolesAndUploadTest.unreadableCellsAreRedAndUnknownMedicineIsRed` | Red flags | As expected | PASS | same |
 | AT-06 | PIN hashing, lockout, idle sign-out | None | `RolesAndUploadTest.pinHashAndLockout` | Wrong PIN rejected, lock after 5, idle after 15 min | As expected | PASS | `auth/Pin.kt` |
 | AT-07 | Migration SQL matches schema 2 | None | `RolesAndUploadTest.migrationMatchesTheExportedSchema` | Same SQL | As expected | PASS | `data/Migrations.kt` |
+| AT-16 | Meal check outcomes | None | `MealGateTest` | After-food waits for the meal; before-food is shown, and flagged if eaten | Not run yet on this commit | NOT RUN | `patient/MealGate.kt` |
+| AT-17 | Meal check on the lock screen | Phone | Fire a stage dose, tap the empty plate on an after-food dose | Card closes and returns with the 15-minute repeat; no text on screen | Not run | BLOCKED / NOT RUN | `patient/MealCheck.kt` |
 | AT-08 | First launch creates the pharmacist | Phone | Install, open, create name and PIN | Counter opens | Not run | BLOCKED / NOT RUN | |
 | AT-09 | Guardian PIN at Send, guardian home | Phone | Demo plan, Send, guardian PIN, sign out, sign in as guardian | Read-only home for one patient | Not run | BLOCKED / NOT RUN | |
 | AT-10 | Upload .xlsx and .csv on a phone | Phone | Share template, Upload a file | Lines in Check with flags | Not run | BLOCKED / NOT RUN | |

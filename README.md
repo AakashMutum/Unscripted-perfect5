@@ -25,6 +25,10 @@ Screenshots: [`docs/screenshots/`](docs/screenshots/) (`01_login.png`, `02_count
 
 On first launch there are no accounts, so the app asks for the first pharmacist and a PIN. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
 
+## Have you eaten?
+
+Before each dose card, the phone asks in Tamil whether the patient has eaten and shows two large plates, one full and one empty, with no words. After-food tablet and not eaten yet: the card waits and comes back with the 15-minute repeat (a dose still counts as missed after 2 hours). Before-food tablet and already eaten: the card still opens, because that is the pharmacist's call, and the guardian is told. The rules are in `patient/MealGate.kt`, the screen in `patient/MealCheck.kt`.
+
 ## Upload a prescription file
 
 In **Capture**, **Upload a file** takes a photo, an `.xlsx` or a `.csv`. Photos go the photo way (Gemini dual read, or add by hand without a key). Spreadsheets are read on the phone by `safety/SheetReader.kt` and go through the same `DualRead.merge`, flags and badges as a photo. Every line still has to be checked, photographed, signed, mirror-checked and taught back.
@@ -55,7 +59,7 @@ Tap the lightning icon for every stage control.
 2. Follow the green bar at the bottom. It always opens the next unfinished thing.
 3. In **Prove**, tap **Plant an error** to show Mirror Check refusing a weekly drug drawn as daily.
 4. Do the teach-back with the mic or the answer chips. Two wrong answers make that picture voice-led.
-5. **Send**, hand the phone over so the guardian picks a PIN, then **Lock and fire a dose in 5 seconds**, and press the power button.
+5. **Send**, hand the phone over so the guardian picks a PIN, then **Lock and fire a dose in 5 seconds**, and press the power button. When the card fires, tap the full or empty plate.
 6. Tap the dose card with three fingers for the judge's X-Ray.
 7. **Simulate 2 missed doses**: the guardian alert appears. Sign out, sign in as the guardian and see the alert, today and the week.
 8. **Upload a file**: share the template, then upload it. The four lines land in Check with the same flags as a photo.

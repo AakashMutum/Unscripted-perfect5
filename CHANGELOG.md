@@ -9,6 +9,7 @@
 - Guardian section at Capture, guardian PIN at Send, and a read-only guardian home (`guardian/GuardianHome.kt`).
 - Guardian notification for two missed doses in a row or the help button, hidden on the lock screen (`alarm/GuardianAlert.kt`).
 - Upload a file: pictures, `.xlsx` and `.csv`, with shareable templates (`safety/SheetReader.kt`, `assets/prescription_template.*`).
+- A text-free meal check before each dose card: a full or empty plate. After-food doses wait for the meal; eating before a before-food tablet alerts the guardian (`patient/MealGate.kt`, `patient/MealCheck.kt`).
 - MIT licence and judge documentation.
 
 ### Fixed

@@ -31,9 +31,13 @@ PINs: `auth/Pin.kt` (PBKDF2WithHmacSHA256, random salt, 4 to 6 digits, lockout a
 - Teach-back, `voice/TeachBackGrader.kt`: the patient explains the picture; wrong answers make that dose voice-led.
 - The pharmacist signs every line, whatever the source (`CounterViewModel.blockers()`).
 
+## Meal check
+
+Before the dose card, `patient/MealCheck.kt` asks "have you eaten?" in Tamil (`VoiceLines.ATE_QUESTION`) with a full plate and an empty plate, no text. `patient/MealGate.kt` decides: after-food and not yet eaten snoozes until the 15-minute repeat; before-food and already eaten still shows the card and raises `Issue.ATE_FIRST`, which notifies the guardian. Answers are audited as `MEAL_CONFIRMED` and `MEAL_NOT_YET`.
+
 ## Alarms and alerts
 
-`alarm/AlarmScheduler.kt` sets exact alarms and shows the dose card; `alarm/DoseAlarmReceiver.kt` (`BootReceiver`) reschedules after boot, app update and time or time-zone change. A dose not taken within 2 hours is missed. Two misses in a row, or the help button, raise an Attention item (`data/Repo.kt`) and, if the patient has a guardian, post `alarm/GuardianAlert.kt` on its own channel with `VISIBILITY_SECRET`.
+`alarm/AlarmScheduler.kt` sets exact alarms and shows the dose card; `alarm/DoseAlarmReceiver.kt` (`BootReceiver`) reschedules after boot, app update and time or time-zone change. A dose not taken within 2 hours is missed. Two misses in a row, the help button, or eating before a before-food tablet raise an Attention item (`data/Repo.kt`) and, if the patient has a guardian, post `alarm/GuardianAlert.kt` on its own channel with `VISIBILITY_SECRET`.
 
 ## Gemini and ElevenLabs
 
