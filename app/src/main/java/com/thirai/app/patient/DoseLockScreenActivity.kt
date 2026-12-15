@@ -143,10 +143,10 @@ class DoseLockScreenActivity : ComponentActivity() {
 
     override fun onStop() { super.onStop(); thirai.voice.stop() }
 
-    private fun setQueue(q: List<DueDose>) { queue = q; confirmed = confirmed intersect q.map { it.log.id }.toSet() }
+    private fun updateQueue(q: List<DueDose>) { queue = q; confirmed = confirmed intersect q.map { it.log.id }.toSet() }
 
     private fun reload() = lifecycleScope.launch {
-        setQueue(thirai.scheduler.due())
+        updateQueue(thirai.scheduler.due())
         if (queue.isEmpty()) finishAndRemoveTask()
     }
 
@@ -155,7 +155,7 @@ class DoseLockScreenActivity : ComponentActivity() {
         lifecycleScope.launch {
             withContext(Dispatchers.Default) { thirai.scheduler.taken(d) }
             delay(1100)
-            setQueue(thirai.scheduler.due())
+            updateQueue(thirai.scheduler.due())
             if (queue.isEmpty()) finishAndRemoveTask()
         }
     }
