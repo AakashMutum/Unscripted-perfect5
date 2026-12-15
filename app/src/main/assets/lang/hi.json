@@ -350,6 +350,9 @@
     "Runs out today": "आज खत्म हो जाएगी",
     "Simulate a medicine running out": "दवा खत्म होने का नमूना",
     "Tablets left": "बची हुई गोलियाँ",
-    "Raising a refill alert": "दवा खत्म होने की सूचना बन रही है"
+    "Raising a refill alert": "दवा खत्म होने की सूचना बन रही है",
+    "First time here: set up the pharmacist account": "पहली बार: फार्मासिस्ट खाता बनाएँ",
+    "The pharmacist sets you up. When they send the patient's plan, they hand you the phone to choose your own PIN.": "फार्मासिस्ट आपको जोड़ेंगे। मरीज़ की योजना भेजते समय वे आपको फ़ोन देंगे ताकि आप अपना PIN चुन सकें।",
+    "Welcome. THIRAI turns a prescription into pictures and voice the patient can follow.": "स्वागत है। THIRAI पर्चे को ऐसी तस्वीरों और आवाज़ में बदलता है जिन्हें मरीज़ समझ सके।"
   }
 }
