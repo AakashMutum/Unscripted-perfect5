@@ -76,9 +76,10 @@ interface AccountDao {
     @Query("SELECT * FROM account ORDER BY role, name") fun watch(): Flow<List<Account>>
     @Query("SELECT COUNT(*) FROM account WHERE role = :role") suspend fun count(role: Role): Int
     @Query("SELECT * FROM account WHERE role = 'GUARDIAN' AND patientId = :pid LIMIT 1") suspend fun guardianFor(pid: Long): Account?
+    @Query("SELECT * FROM account WHERE username = :username LIMIT 1") suspend fun byUsername(username: String): Account?
 }
 
-@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class, Account::class], version = 3, exportSchema = true)
+@Database(entities = [Patient::class, Dose::class, DoseLog::class, Attention::class, Audit::class, Account::class], version = 4, exportSchema = true)
 abstract class ThiraiDb : RoomDatabase() {
     abstract fun patients(): PatientDao
     abstract fun doses(): DoseDao

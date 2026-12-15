@@ -63,7 +63,7 @@ sequenceDiagram
 | Resolve alerts | all | own patient | no |
 | Audit log, stage controls | yes | no | no |
 
-## Room schema (version 3)
+## Room schema (version 4)
 
 ```mermaid
 erDiagram
@@ -71,6 +71,7 @@ erDiagram
   patient ||--o{ dose_log : has
   patient ||--o{ attention : has
   patient ||--o| account : "guardian of"
+  account ||--o{ dose : "issued by"
   dose ||--o{ dose_log : occurrences
   account {
     long id
@@ -81,6 +82,9 @@ erDiagram
     string pinSalt
     long patientId
     long createdAt
+    string username
+    string pharmacy
+    string area
   }
   patient {
     long id
@@ -101,6 +105,7 @@ erDiagram
     int weekday
     int durationDays
     string voiceNote
+    long issuedBy
   }
   dose_log {
     long id
@@ -125,7 +130,7 @@ erDiagram
   }
 ```
 
-Migration 1 to 2 only creates `account`. Migration 2 to 3 adds `patient.language` (default `ta`, so old patients keep Tamil) and `dose.voiceNote` (default empty). Both are in `data/Migrations.kt`.
+Migration 1 to 2 only creates `account`. Migration 3 to 4 gives every account a unique `username` (existing accounts get their name without spaces plus their id), adds `pharmacy` and `area` for pharmacists, and adds `dose.issuedBy`, the pharmacist who sent the plan. Migration 2 to 3 adds `patient.language` (default `ta`, so old patients keep Tamil) and `dose.voiceNote` (default empty). Both are in `data/Migrations.kt`.
 
 ## Languages
 

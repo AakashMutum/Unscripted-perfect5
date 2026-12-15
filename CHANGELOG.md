@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 ### Added
+
+- Every pharmacist and guardian signs in with their own username and PIN. Several pharmacists can use one phone; a new one adds their account from the login screen. Room database version 4 (`auth/Usernames.kt`, `data/Migrations.kt`).
+- Pharmacists can add their pharmacy name and area. Each plan records who issued it, shown as "Plan from" on the week card; the patient's red button calls that pharmacist first.
+- A welcome screen on first launch that asks who is using the phone.
+- APK downloads from GitHub Releases, named THIRAI-<version>.apk (`.github/workflows/release.yml`).
 
 - Pharmacist and guardian accounts with PIN login: PBKDF2 hashing, lockout after 5 wrong tries, sign-out after 15 minutes in the background (`auth/`).
 - Room database version 2 with an `account` table and a migration from version 1 that keeps every patient and dose (`data/Migrations.kt`).

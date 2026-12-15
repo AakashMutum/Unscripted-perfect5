@@ -30,17 +30,20 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun pause() { if (account != null) app.prefs.backgroundAt = System.currentTimeMillis() }
 
-    fun createFirstPharmacist(name: String, phone: String, pin: String) = viewModelScope.launch {
+    /** A new pharmacist on this phone, signed straight in. [refused] gets the reason when the username cannot be used. */
+    fun createPharmacist(name: String, username: String, phone: String, pharmacy: String, area: String, pin: String, refused: (Usernames.Problem) -> Unit) = viewModelScope.launch {
         working = true
         try {
-            val a = app.accounts.create(Role.PHARMACIST, name, phone, pin)
-            (app.accounts.signIn(a, pin) as? SignIn.Ok)?.let { account = it.account }
+            when (val c = app.accounts.create(Role.PHARMACIST, name, username, phone, pin, pharmacy = pharmacy, area = area)) {
+                is Created.Ok -> (app.accounts.signIn(c.account, pin) as? SignIn.Ok)?.let { account = it.account }
+                is Created.Refused -> refused(c.problem)
+            }
         } finally { working = false }
     }
 
-    fun signIn(a: Account, pin: String, result: (SignIn) -> Unit) = viewModelScope.launch {
+    fun signIn(role: Role, username: String, pin: String, result: (SignIn) -> Unit) = viewModelScope.launch {
         working = true
-        val r = try { app.accounts.signIn(a, pin) } finally { working = false }
+        val r = try { app.accounts.signIn(role, username, pin) } finally { working = false }
         if (r is SignIn.Ok) account = r.account
         result(r)
     }

@@ -25,5 +25,22 @@ object Migrations {
         override fun migrate(db: SupportSQLiteDatabase) = V2_TO_V3.forEach(db::execSQL)
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * Version 4 gives every account a unique username, built from its name and id for accounts that already exist,
+     * adds the pharmacy and area of a pharmacist, and records which pharmacist issued each dose.
+     */
+    val V3_TO_V4 = listOf(
+        "ALTER TABLE `account` ADD COLUMN `username` TEXT NOT NULL DEFAULT ''",
+        "UPDATE `account` SET `username` = lower(replace(`name`, ' ', '')) || `id`",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_account_username` ON `account` (`username`)",
+        "ALTER TABLE `account` ADD COLUMN `pharmacy` TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE `account` ADD COLUMN `area` TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE `dose` ADD COLUMN `issuedBy` INTEGER NOT NULL DEFAULT 0"
+    )
+
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) = V3_TO_V4.forEach(db::execSQL)
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }

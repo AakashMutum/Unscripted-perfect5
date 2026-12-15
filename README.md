@@ -4,6 +4,8 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
 
 The picture on the lock screen is built from a photo of the patient's real tablet, taken at the counter. The tablet is cut out of the photo (`imaging/PillCutout.kt`) and drawn into the dose strip (`imaging/ImageCompositor.kt`), which is what the lock screen, the dose notification and the guardian's view all show. The patient matches the picture to the tablet in their hand, not to a name they cannot read.
 
+**Try it:** download the latest APK from [Releases](https://github.com/AakashMutum/Unscripted-perfect5/releases/latest) on an Android phone (Android 8 or newer) and open it. Allow installs from your browser or Files app if Android asks. If Play Protect warns, tap **More details**, then **Install anyway**: it warns because the app comes from outside the Play Store and can send SMS and make calls, which it uses to text the guardian and to let the patient call the pharmacist.
+
 **Judging?** Read [`JUDGES.md`](JUDGES.md): each criterion, the claim, where to check it in the code and how to reproduce it.
 
 <p align="center">
@@ -19,11 +21,13 @@ The picture on the lock screen is built from a photo of the patient's real table
 
 | Role | Signs in | Can do |
 |---|---|---|
-| Pharmacist | PIN (4 to 6 digits) | Everything at the counter: capture, check, prove, send, Attention, Audit, Setup, stage controls |
-| Guardian | Own PIN, set at Send | Only their patient: the pictures, today, the last 7 days, alerts (resolve), the phone checklist. Cannot change medicines or doses |
+| Pharmacist | Own username and PIN (4 to 6 digits). Several pharmacists can share one phone | Everything at the counter: capture, check, prove, send, Attention, Audit, Setup, stage controls |
+| Guardian | Own username and PIN, set at Send | Only their patient: the pictures, today, the last 7 days, alerts (resolve), the phone checklist. Cannot change medicines or doses |
 | Patient | Never | The dose card opens by itself over the lock screen, with no words |
 
-On first launch there are no accounts. The app welcomes the user and asks who is using the phone. **Pharmacist** sets up the first pharmacist account with a name and PIN. **Guardian** explains that the pharmacist sets the guardian up at Send, when the guardian picks their own PIN. After that, each person stays signed in until they sign out or the app spends 15 minutes in the background. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
+On first launch there are no accounts. The app welcomes the user and asks who is using the phone. **Pharmacist** sets up the first pharmacist account: name, username, phone, and optionally the pharmacy name and area, then a PIN. **Guardian** explains that the pharmacist sets the guardian up at Send, when the guardian picks their own username and PIN.
+
+Signing in is always a username and a PIN; the phone never lists who has an account. A patient may go to a different pharmacy next time, so any pharmacist can add their own account under **New pharmacist on this phone? Create an account**. Every plan records the pharmacist who sent it: the week card shows "Plan from" with their name, pharmacy and area, and the patient's red button calls that pharmacist first. After that, each person stays signed in until they sign out or the app spends 15 minutes in the background. PINs are hashed with PBKDF2 (`app/src/main/java/com/thirai/app/auth/Pin.kt`); five wrong PINs lock the login for 30 seconds; 15 minutes in the background signs the account out. Two missed doses in a row, or the red help button, post a guardian notification that is hidden on the lock screen and opens only after a PIN.
 
 ## Architecture
 
@@ -92,7 +96,7 @@ sequenceDiagram
 
 ### Data
 
-Room schema version 3.
+Room schema version 4.
 
 ```mermaid
 erDiagram
@@ -100,6 +104,7 @@ erDiagram
   patient ||--o{ dose_log : has
   patient ||--o{ attention : has
   patient ||--o| account : "guardian of"
+  account ||--o{ dose : "issued by"
   dose ||--o{ dose_log : occurrences
   account {
     long id
@@ -110,6 +115,9 @@ erDiagram
     string pinSalt
     long patientId
     long createdAt
+    string username
+    string pharmacy
+    string area
   }
   patient {
     long id
@@ -130,6 +138,7 @@ erDiagram
     int weekday
     int durationDays
     string voiceNote
+    long issuedBy
   }
   dose_log {
     long id
@@ -220,12 +229,12 @@ Or copy `THIRAI.apk` to the phone and open it.
 
 Tap the lightning icon for every stage control.
 
-0. Sign in as the pharmacist (first launch: choose Pharmacist, then create the name and PIN).
+0. Sign in as the pharmacist (first launch: choose Pharmacist, then create the name, username, pharmacy and PIN).
 1. **Load the offline demo plan.** The guardian name is prefilled. Three lines are amber on purpose: two have no food timing written, the D3 has no time of day, and the two reads disagree on half a tablet.
 2. Follow the green bar at the bottom. It always opens the next unfinished thing.
 3. In **Prove**, tap **Plant an error** to show Mirror Check refusing a weekly drug drawn as daily.
 4. Do the teach-back with the mic or the answer chips. Two wrong answers make that picture voice-led.
-5. **Send**, hand the phone over so the guardian picks a PIN, then **Lock and fire a dose in 5 seconds**, and press the power button. When the card fires, tap the full or empty plate.
+5. **Send**, hand the phone over so the guardian picks a username and PIN, then **Lock and fire a dose in 5 seconds**, and press the power button. When the card fires, tap the full or empty plate.
 6. Tap the dose card with three fingers for the judge's X-Ray.
 7. After the tick, the three faces appear. Tap the sad face: the guardian alert appears in Attention.
 8. **Simulate 2 missed doses**: the guardian alert appears. Sign out, sign in as the guardian and see the alert, today, days left and the week.
@@ -258,12 +267,13 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 ## Verified and not covered
 
-Verified on commit 4e60f1a:
+Verified on commit 5e1e670:
 
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 32 of 32 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2) and `assembleDebug` succeeded.
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease` ran: 37 of 37 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `AccountsTest` 5, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2), and `assembleDebug` and `assembleRelease` succeeded.
 
 Not verified:
 
+- The release workflow has not run yet, because no version tag has been pushed.
 - Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
 - `./gradlew :app:connectedDebugAndroidTest` was not run.
 - The guardian notification is posted on the phone the app runs on. Only the SMS reaches another phone, and no SMS has been sent in a test yet.

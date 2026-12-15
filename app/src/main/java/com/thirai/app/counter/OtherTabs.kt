@@ -1,5 +1,8 @@
 package com.thirai.app.counter
 
+import com.thirai.app.auth.Issuer
+import com.thirai.app.data.Account
+import androidx.compose.runtime.produceState
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -132,6 +135,11 @@ internal fun Week(p: Patient, doses: List<Dose>, logs: List<DoseLog>, onRefill: 
         TotemIcon(Totem.of(p.totem), 36.dp); Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         if (onRefill != null) Secondary(tr("Refill visit", "மறு வாங்கல்")) { onRefill() }
     }
+    // Which pharmacy sent this plan, so a patient who visits several can be told apart.
+    val issuedBy = doses.firstOrNull { it.issuedBy != 0L }?.issuedBy
+    val db = LocalContext.current.thirai.repo.db
+    val issuer by produceState<Account?>(null, issuedBy) { value = issuedBy?.let { db.accounts().get(it) } }
+    issuer?.let { a -> Text(tr("Plan from ${Issuer.label(a.name, a.pharmacy, a.area)}", "திட்டம் வழங்கியவர்: ${Issuer.label(a.name, a.pharmacy, a.area)}"), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium) }
     val days = (6L downTo 0L).map { today.minusDays(it) }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
         Box(Modifier.width(30.dp))

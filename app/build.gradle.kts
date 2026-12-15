@@ -25,8 +25,8 @@ android {
         applicationId = "com.thirai.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GEMINI_API_KEY", secret("GEMINI_API_KEY"))
         buildConfigField("String", "ELEVENLABS_API_KEY", secret("ELEVENLABS_API_KEY"))
@@ -51,6 +51,9 @@ android {
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
+// APKs come out as THIRAI-debug.apk and THIRAI-release.apk instead of app-*.apk.
+base { archivesName.set("THIRAI") }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.06.01"))

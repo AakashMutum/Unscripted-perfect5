@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,16 +81,14 @@ fun LanguageSwitch(lang: String, setLanguage: (String) -> Unit) = Row(Modifier.c
 fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Ink.Ivory)) {
     val all by auth.accounts.collectAsStateWithLifecycle(null)
     var role by remember { mutableStateOf<Role?>(null) }
-    var who by remember { mutableStateOf<Account?>(null) }
+    var creating by remember { mutableStateOf(false) }
     Header(tr("THIRAI", "திரை"), lang, setLanguage)
     val list = all ?: return@Column
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-        val chosen = who
-        val mine = list.filter { it.role == role }
         // First launch: no pharmacist yet. The phone still asks who is using it before any setup.
         val firstTime = list.none { it.role == Role.PHARMACIST }
         when {
-            firstTime && role == Role.PHARMACIST -> { Back { role = null }; FirstPharmacist(auth) }
+            role == Role.PHARMACIST && (firstTime || creating) -> { Back { if (firstTime) role = null; creating = false }; NewPharmacist(auth, firstTime) }
             firstTime && role == Role.GUARDIAN -> {
                 Back { role = null }
                 Text(tr("Guardian", "பாதுகாவலர்"), style = MaterialTheme.typography.headlineSmall)
@@ -97,19 +96,19 @@ fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit
                     Text(tr("The pharmacist sets you up. When they send the patient's plan, they hand you the phone to choose your own PIN.", "மருந்தாளர் உங்களைச் சேர்ப்பார். நோயாளியின் திட்டத்தை அனுப்பும்போது, உங்கள் PIN-ஐத் தேர்ந்தெடுக்க போனை உங்களிடம் தருவார்."), style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            chosen != null -> PinEntry(auth, chosen) { who = null; if (mine.size <= 1) role = null }
             role != null -> {
+                val r = role!!
                 Back { role = null }
-                Text(tr("Who is signing in?", "யார் உள்நுழைகிறார்?"), style = MaterialTheme.typography.headlineSmall)
-                mine.forEach { a -> Choice(a.name, guardianOf(a), rememberVectorPainter(Icons.Default.Person)) { who = a } }
-                if (mine.size == 1) LaunchedEffect(Unit) { who = mine.single() }
+                Text(if (r == Role.PHARMACIST) tr("Pharmacist sign in", "மருந்தாளர் உள்நுழைவு") else tr("Guardian sign in", "பாதுகாவலர் உள்நுழைவு"), style = MaterialTheme.typography.headlineSmall)
+                UsernamePinEntry(auth, r)
+                if (r == Role.PHARMACIST) TextButton({ creating = true }) { Text(tr("New pharmacist on this phone? Create an account", "இந்த போனில் புதிய மருந்தாளரா? கணக்கை உருவாக்கவும்"), color = Ink.Leaf) }
             }
             else -> {
                 if (firstTime) Text(tr("Welcome. THIRAI turns a prescription into pictures and voice the patient can follow.", "வணக்கம். THIRAI மருந்துச் சீட்டை நோயாளி பின்பற்றக்கூடிய படங்களாகவும் குரலாகவும் மாற்றுகிறது."),
                     textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
                 Text(tr("Who is using the phone?", "போனை யார் பயன்படுத்துகிறார்?"), style = MaterialTheme.typography.headlineSmall)
                 Choice(tr("Pharmacist", "மருந்தாளர்"), if (firstTime) tr("First time here: set up the pharmacist account", "முதல் முறை: மருந்தாளர் கணக்கை அமைக்கவும்")
-                    else tr("Prescriptions, checks and sending the plan", "சீட்டு, சரிபார்ப்பு, திட்டம் அனுப்புதல்"), painterResource(R.drawable.ic_dose)) { role = Role.PHARMACIST }
+                    else tr("Prescriptions, checks and sending the plan", "சீட்டு, சரிபார்ப்பு, திட்டம் அனுப்புதல்"), painterResource(R.drawable.ic_dose)) { role = Role.PHARMACIST; creating = false }
                 val guardians = list.any { it.role == Role.GUARDIAN }
                 Choice(tr("Guardian", "பாதுகாவலர்"), if (guardians) tr("See the plan, the week and any alerts", "திட்டம், வாரம், எச்சரிக்கைகளைப் பார்க்க")
                     else tr("No guardian yet. The pharmacist adds one when sending a plan.", "இன்னும் பாதுகாவலர் இல்லை. திட்டம் அனுப்பும்போது மருந்தாளர் சேர்ப்பார்."),
@@ -120,9 +119,6 @@ fun LoginScreen(auth: AuthViewModel, lang: String, setLanguage: (String) -> Unit
         }
     }
 }
-
-@Composable
-private fun guardianOf(a: Account) = if (a.role == Role.GUARDIAN) tr("Guardian", "பாதுகாவலர்") else tr("Pharmacist", "மருந்தாளர்")
 
 @Composable
 private fun Back(onClick: () -> Unit) = Row(Modifier.fillMaxWidth()) {
@@ -141,38 +137,62 @@ private fun Choice(title: String, detail: String, icon: Painter, enabled: Boolea
         }
     }
 
+/** The username field with its rule underneath, shared by sign-up here and the guardian at Send. */
 @Composable
-private fun FirstPharmacist(auth: AuthViewModel) {
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var pinStep by remember { mutableStateOf(false) }
-    Text(tr("Set up the first pharmacist", "முதல் மருந்தாளரை அமைக்கவும்"), style = MaterialTheme.typography.headlineSmall)
-    if (!pinStep) Card(Modifier.widthIn(max = 520.dp)) {
-        Text(tr("This phone has no accounts yet. The pharmacist's PIN protects the counter, the audit log and the stage controls.", "இந்த போனில் கணக்குகள் இல்லை. மருந்தாளரின் PIN கவுண்டர், பதிவு, டெமோ கட்டுப்பாடுகளைப் பாதுகாக்கும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
-        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(tr("Your name", "உங்கள் பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
-        OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(tr("Phone (optional)", "தொலைபேசி (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-        Primary(tr("Next: choose a PIN", "அடுத்து: PIN தேர்வு"), Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { pinStep = true }
-    } else {
-        Back { pinStep = false }
-        NewPin(tr("Choose a PIN for ${name.trim()}", "${name.trim()}: PIN தேர்ந்தெடுக்கவும்"), auth.working) { auth.createFirstPharmacist(name, phone, it) }
+fun UsernameField(value: String, onChange: (String) -> Unit, problem: Usernames.Problem? = null) {
+    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(tr("Username", "பயனர் பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
+        isError = problem != null || (value.isNotBlank() && !Usernames.isValid(value)), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
+    when (problem) {
+        Usernames.Problem.TAKEN -> Notice(tr("That username is already used on this phone. Choose another.", "இந்தப் பயனர் பெயர் ஏற்கனவே உள்ளது. வேறொன்றைத் தேர்ந்தெடுக்கவும்."), Tone.RED)
+        else -> Text(tr("3 to 20 letters, numbers, dots or underscores", "3 முதல் 20 எழுத்து, எண், புள்ளி அல்லது அடிக்கோடு"), color = if (problem != null) Ink.RedDeep else Ink.Muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 
+/** A new pharmacist: the first one on the phone, or one more when a patient visits another pharmacy. */
 @Composable
-private fun PinEntry(auth: AuthViewModel, who: Account, back: () -> Unit) {
-    var error by remember { mutableStateOf<String?>(null) }
+private fun NewPharmacist(auth: AuthViewModel, firstTime: Boolean) {
+    var name by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var pharmacy by remember { mutableStateOf("") }
+    var area by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<Usernames.Problem?>(null) }
+    var pinStep by remember { mutableStateOf(false) }
+    Text(if (firstTime) tr("Set up the first pharmacist", "முதல் மருந்தாளரை அமைக்கவும்") else tr("New pharmacist account", "புதிய மருந்தாளர் கணக்கு"), style = MaterialTheme.typography.headlineSmall)
+    if (!pinStep) Card(Modifier.widthIn(max = 520.dp)) {
+        if (firstTime) Text(tr("This phone has no accounts yet. The pharmacist's PIN protects the counter, the audit log and the stage controls.", "இந்த போனில் கணக்குகள் இல்லை. மருந்தாளரின் PIN கவுண்டர், பதிவு, டெமோ கட்டுப்பாடுகளைப் பாதுகாக்கும்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(tr("Your name", "உங்கள் பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+        UsernameField(username, { username = it; problem = null }, problem)
+        OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(tr("Phone (optional)", "தொலைபேசி (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+        OutlinedTextField(pharmacy, { pharmacy = it }, Modifier.fillMaxWidth(), label = { Text(tr("Pharmacy name (optional)", "மருந்தகத்தின் பெயர் (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+        OutlinedTextField(area, { area = it }, Modifier.fillMaxWidth(), label = { Text(tr("Area or town (optional)", "பகுதி அல்லது ஊர் (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+        Text(tr("The pharmacy and area are shown to the guardian on every plan you send.", "நீங்கள் அனுப்பும் ஒவ்வொரு திட்டத்திலும் மருந்தகமும் பகுதியும் பாதுகாவலருக்குக் காட்டப்படும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
+        Primary(tr("Next: choose a PIN", "அடுத்து: PIN தேர்வு"), Modifier.fillMaxWidth(), enabled = name.isNotBlank() && Usernames.isValid(username)) { pinStep = true }
+    } else {
+        Back { pinStep = false }
+        NewPin(tr("Choose a PIN for ${name.trim()}", "${name.trim()}: PIN தேர்ந்தெடுக்கவும்"), auth.working) {
+            auth.createPharmacist(name, username, phone, pharmacy, area, it) { p -> problem = p; pinStep = false }
+        }
+    }
+}
+
+/** Username and PIN. Nothing on screen lists who has an account on this phone. */
+@Composable
+private fun UsernamePinEntry(auth: AuthViewModel, role: Role) {
+    var username by remember(role) { mutableStateOf("") }
     var wrongLeft by remember { mutableStateOf<Int?>(null) }
     var lockedUntil by remember { mutableLongStateOf(System.currentTimeMillis() + auth.lockWaitMs()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(lockedUntil) { while (System.currentTimeMillis() < lockedUntil) { now = System.currentTimeMillis(); delay(250) }; now = System.currentTimeMillis() }
     val wait = ((lockedUntil - now + 999) / 1000).coerceAtLeast(0)
-    Back(back)
-    Text(who.name, style = MaterialTheme.typography.headlineSmall)
+    Column(Modifier.widthIn(max = 520.dp)) {
+        OutlinedTextField(username, { username = it }, Modifier.fillMaxWidth(), label = { Text(tr("Username", "பயனர் பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
+    }
     if (wait > 0) Notice(tr("Too many wrong PINs. Try again in $wait s.", "தவறான PIN பல முறை. $wait வினாடியில் மீண்டும் முயலவும்."), Tone.RED)
-    else wrongLeft?.let { Notice(tr("Wrong PIN. $it tries left before a 30 second wait.", "தவறான PIN. 30 வினாடி காத்திருப்புக்கு முன் $it முயற்சி."), Tone.AMBER) }
-    error?.let { Notice(it, Tone.RED) }
-    PinPad(tr("Enter your PIN", "உங்கள் PIN"), enabled = wait == 0L && !auth.working) { pin ->
-        auth.signIn(who, pin) { r ->
+    else wrongLeft?.let { Notice(tr("Wrong username or PIN. $it tries left before a 30 second wait.", "பயனர் பெயர் அல்லது PIN தவறு. 30 வினாடி காத்திருப்புக்கு முன் $it முயற்சி."), Tone.AMBER) }
+    PinPad(tr("Enter your PIN", "உங்கள் PIN"), enabled = wait == 0L && !auth.working && username.isNotBlank()) { pin ->
+        auth.signIn(role, username, pin) { r ->
             when (r) {
                 is SignIn.Ok -> Unit
                 is SignIn.Wrong -> wrongLeft = r.triesLeft
