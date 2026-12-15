@@ -13,3 +13,13 @@ object MealGate {
         Meal.BEFORE_FOOD -> if (answer == MealAnswer.NOT_YET) MealOutcome.SHOW_CARD else MealOutcome.SHOW_CARD_AND_FLAG
     }
 }
+
+enum class Feeling { GOOD, OKAY, UNWELL }
+
+/** After the tick: how the patient says they feel. Only "unwell" reaches the guardian. */
+object FeelingGate {
+    /** Seconds the faces wait for an answer before the card closes on its own. */
+    const val WAIT_MS = 20_000L
+
+    fun tellsGuardian(answer: Feeling?): Boolean = answer == Feeling.UNWELL
+}

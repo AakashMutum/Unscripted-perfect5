@@ -117,6 +117,9 @@ class DoseLockScreenActivity : ComponentActivity() {
     /** Doses whose "have you eaten?" has been answered. Only these show the dose card. */
     private var confirmed by mutableStateOf<Set<Long>>(emptySet())
     private var startVolume: Int? = null
+    /** The last dose ticked, while its "how are you feeling?" is on screen. */
+    private var feelingAfter by mutableStateOf<DueDose?>(null)
+    private var feelingAsked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,7 +136,9 @@ class DoseLockScreenActivity : ComponentActivity() {
         escalate(0)
         setContent {
             val first = queue.firstOrNull()
-            if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem), Languages.get(first.patient.language)) { meal(first, it) } }
+            val after = feelingAfter
+            if (after != null) FeelingCheck(Languages.get(after.patient.language)) { feeling(after, it) }
+            else if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem), Languages.get(first.patient.language)) { meal(first, it) } }
             else if (first != null) DoseCard(first, queue, opened, onRound = ::escalate, onTaken = { taken(first) }, onSos = { sos(first) })
             else Box(Modifier.fillMaxSize().background(Color.Black))
         }
@@ -157,7 +162,7 @@ class DoseLockScreenActivity : ComponentActivity() {
 
     private fun reload() = lifecycleScope.launch {
         updateQueue(thirai.scheduler.due())
-        if (queue.isEmpty()) finishAndRemoveTask()
+        if (queue.isEmpty() && feelingAfter == null) finishAndRemoveTask()
     }
 
     private fun taken(d: DueDose) {
@@ -166,8 +171,19 @@ class DoseLockScreenActivity : ComponentActivity() {
             withContext(Dispatchers.Default) { thirai.scheduler.taken(d) }
             delay(1100)
             updateQueue(thirai.scheduler.due())
-            if (queue.isEmpty()) finishAndRemoveTask()
+            // Once everything due is taken, ask how they feel, once per card.
+            if (queue.isEmpty() && !feelingAsked) { feelingAsked = true; feelingAfter = d }
+            else if (queue.isEmpty()) finishAndRemoveTask()
         }
+    }
+
+    private fun feeling(d: DueDose, answer: Feeling?) {
+        thirai.scope.launch {
+            thirai.repo.audit(Actor.PATIENT, "FEELING", "patient" to d.patient.id, "dose" to d.dose.drugName, "answer" to (answer?.name ?: "NO_ANSWER"), "simulated" to d.log.simulated)
+            if (FeelingGate.tellsGuardian(answer)) thirai.repo.raise(d.patient, Issue.FEELING_UNWELL, d.dose.drugName, d.log.simulated)
+        }
+        feelingAfter = null
+        if (queue.isEmpty()) finishAndRemoveTask()
     }
 
     /** The answer to "have you eaten?" opens the card, waits for the meal, or opens the card and tells the guardian. */

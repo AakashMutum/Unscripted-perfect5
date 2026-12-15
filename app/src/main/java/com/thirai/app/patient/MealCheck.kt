@@ -40,9 +40,10 @@ fun MealCheck(totem: Totem, lang: Language, onAnswer: (MealAnswer) -> Unit) {
         while (!answered) { app.voice.play(q, alarm = true); delay(6000) }
     }
     fun answer(a: MealAnswer) { if (!answered) { answered = true; app.voice.stop(); onAnswer(a) } }
+    val spoken = if (lang.code == "hi") "खा लिया" to "अभी नहीं" else "சாப்பிட்டேன்" to "இன்னும் இல்லை"
     Column(Modifier.fillMaxSize().background(Color.Black), Arrangement.spacedBy(48.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        RoundButton(Color(0xFF15803D), 200, "சாப்பிட்டேன்", Modifier, { answer(MealAnswer.ATE) }) { Canvas(Modifier.size(150.dp)) { plate(full = true) } }
-        RoundButton(Color(0xFF5A665E), 200, "இன்னும் இல்லை", Modifier, { answer(MealAnswer.NOT_YET) }) { Canvas(Modifier.size(150.dp)) { plate(full = false) } }
+        RoundButton(Color(0xFF15803D), 200, spoken.first, Modifier, { answer(MealAnswer.ATE) }) { Canvas(Modifier.size(150.dp)) { plate(full = true) } }
+        RoundButton(Color(0xFF5A665E), 200, spoken.second, Modifier, { answer(MealAnswer.NOT_YET) }) { Canvas(Modifier.size(150.dp)) { plate(full = false) } }
     }
 }
 
