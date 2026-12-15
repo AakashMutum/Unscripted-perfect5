@@ -29,6 +29,8 @@ class OfflineDemoSeeder(private val context: Context) {
     private val app get() = context.thirai
 
     fun patient() = Patient(name = "Lakshmi (demo)", totem = 0, isDemo = true)
+    /** Prefilled so the stage run reaches Send without typing. The phone number stays optional. */
+    fun guardianName() = "Ravi (demo guardian)"
     fun prescription(): Bitmap = PillRenderer.demoPrescription(listOf("T. Glimi 1    1-0-0   AC   x30d", "T. Telma 40    0-0-1   x30d", "T. Metoprolol 25    0-0-1/2   x30d", "Cap. D3 60K    Sun   PC   x8wk"))
 
     private fun read(second: Boolean) = listOf(
