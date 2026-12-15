@@ -269,11 +269,11 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 
 Verified on commit 4e60f1a:
 
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` ran: 32 of 32 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2) and `assembleDebug` succeeded.
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease` ran: 37 of 37 unit tests passed (`SafetyTest` 15, `RolesAndUploadTest` 6, `AccountsTest` 5, `NewFeaturesTest` 5, `LanguagesTest` 4, `MealGateTest` 2), and `assembleDebug` and `assembleRelease` succeeded.
 
 Not verified:
 
-- The usernames round (database version 4, username sign-in, several pharmacists, "Plan from", the help call to the issuing pharmacist, the release workflow) and `AccountsTest` have not been built or run yet.
+- The release workflow has not run yet, because no version tag has been pushed.
 - Nothing on this branch has been run on a phone yet. The login screens, the guardian home, file upload, alarms and the guardian notification are untested on a device.
 - `./gradlew :app:connectedDebugAndroidTest` was not run.
 - The guardian notification is posted on the phone the app runs on. Only the SMS reaches another phone, and no SMS has been sent in a test yet.
