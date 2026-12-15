@@ -97,7 +97,7 @@ fun AttentionTab(vm: CounterViewModel) {
             Card(edge = if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Ink.Red else Ink.Amber) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(a.patientName, style = MaterialTheme.typography.titleMedium)
-                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்") },
+                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்") },
                         if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Text("${a.detail} · ${stamp(a.createdAt)}" + if (a.simulated) " · " + tr("simulated", "மாதிரி") else "", color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)

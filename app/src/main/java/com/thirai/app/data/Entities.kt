@@ -19,7 +19,7 @@ enum class Badge(val argb: Int, val en: String, val ta: String) {
 
 enum class TeachBack { NOT_DONE, PASSED, VOICE_LED }
 enum class LogStatus { PENDING, TAKEN, MISSED }
-enum class Issue { MISSED_TWICE, TEACH_BACK, SOS, REFILL_GUARD }
+enum class Issue { MISSED_TWICE, TEACH_BACK, SOS, REFILL_GUARD, ATE_FIRST }
 enum class Actor { AI, PHARMACIST, PATIENT, SYSTEM, GUARDIAN }
 enum class Role { PHARMACIST, GUARDIAN }
 

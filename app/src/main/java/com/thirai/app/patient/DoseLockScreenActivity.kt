@@ -90,6 +90,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.thirai.app.R
 import com.thirai.app.alarm.DueDose
+import com.thirai.app.data.Actor
 import com.thirai.app.data.Issue
 import com.thirai.app.data.Meal
 import com.thirai.app.data.TeachBack
@@ -111,6 +112,8 @@ import kotlin.math.max
 class DoseLockScreenActivity : ComponentActivity() {
     private var queue by mutableStateOf<List<DueDose>>(emptyList())
     private var opened by mutableIntStateOf(0)
+    /** Doses whose "have you eaten?" has been answered. Only these show the dose card. */
+    private var confirmed by mutableStateOf<Set<Long>>(emptySet())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -126,7 +129,8 @@ class DoseLockScreenActivity : ComponentActivity() {
         ensureAudible()
         setContent {
             val first = queue.firstOrNull()
-            if (first != null) DoseCard(first, queue, opened, onTaken = { taken(first) }, onSos = { sos(first) })
+            if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem)) { meal(first, it) } }
+            else if (first != null) DoseCard(first, queue, opened, onTaken = { taken(first) }, onSos = { sos(first) })
             else Box(Modifier.fillMaxSize().background(Color.Black))
         }
         reload()
@@ -139,8 +143,10 @@ class DoseLockScreenActivity : ComponentActivity() {
 
     override fun onStop() { super.onStop(); thirai.voice.stop() }
 
+    private fun setQueue(q: List<DueDose>) { queue = q; confirmed = confirmed intersect q.map { it.log.id }.toSet() }
+
     private fun reload() = lifecycleScope.launch {
-        queue = thirai.scheduler.due()
+        setQueue(thirai.scheduler.due())
         if (queue.isEmpty()) finishAndRemoveTask()
     }
 
@@ -149,8 +155,25 @@ class DoseLockScreenActivity : ComponentActivity() {
         lifecycleScope.launch {
             withContext(Dispatchers.Default) { thirai.scheduler.taken(d) }
             delay(1100)
-            queue = thirai.scheduler.due()
+            setQueue(thirai.scheduler.due())
             if (queue.isEmpty()) finishAndRemoveTask()
+        }
+    }
+
+    /** The answer to "have you eaten?" opens the card, waits for the meal, or opens the card and tells the guardian. */
+    private fun meal(d: DueDose, answer: MealAnswer) {
+        val outcome = MealGate.outcome(d.dose.meal, answer)
+        if (outcome == MealOutcome.SNOOZE) {
+            thirai.scope.launch { thirai.repo.audit(Actor.PATIENT, "MEAL_NOT_YET", "patient" to d.patient.id, "dose" to d.dose.drugName, "simulated" to d.log.simulated) }
+            // The 15-minute repeat brings the card back; the 2-hour missed window still applies.
+            thirai.scheduler.dismissBanner()
+            finishAndRemoveTask()
+            return
+        }
+        confirmed = confirmed + queue.filter { it.dose.meal == d.dose.meal }.map { it.log.id }
+        thirai.scope.launch {
+            thirai.repo.audit(Actor.PATIENT, "MEAL_CONFIRMED", "patient" to d.patient.id, "dose" to d.dose.drugName, "answer" to answer.name, "simulated" to d.log.simulated)
+            if (outcome == MealOutcome.SHOW_CARD_AND_FLAG) thirai.repo.raise(d.patient, Issue.ATE_FIRST, d.dose.drugName, d.log.simulated)
         }
     }
 
@@ -282,7 +305,7 @@ private fun Front(
 }
 
 @Composable
-private fun RoundButton(colour: Color, size: Int, spoken: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) =
+internal fun RoundButton(colour: Color, size: Int, spoken: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) =
     Box(modifier.size(size.dp).shadow(16.dp, CircleShape).clip(CircleShape).background(Color.White).padding(5.dp).clip(CircleShape).background(colour)
         .clickable(remember { MutableInteractionSource() }, androidx.compose.material3.ripple(color = Color.White), onClick = onClick)
         .semantics { contentDescription = spoken }, Alignment.Center) { content() }

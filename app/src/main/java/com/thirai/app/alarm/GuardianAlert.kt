@@ -24,7 +24,7 @@ object GuardianAlert {
 
     fun createChannel(context: Context) {
         val ch = NotificationChannel(CHANNEL, "Guardian alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Two missed doses in a row, or the help button"
+            description = "Two missed doses in a row, the help button, or food eaten before a before-food tablet"
             lockscreenVisibility = Notification.VISIBILITY_SECRET
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
@@ -36,6 +36,8 @@ object GuardianAlert {
         val (title, body) = when (issue) {
             Issue.SOS -> if (ta) "${patient.name} உதவி கேட்டார்" to "$detail வேளையில் சிவப்பு பட்டன் அழுத்தப்பட்டது."
                 else "${patient.name} pressed the help button" to "During the $detail dose."
+            Issue.ATE_FIRST -> if (ta) "${patient.name} சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்" to "$detail பற்றி மருந்தாளரிடம் கேளுங்கள்."
+                else "${patient.name} ate before a before-food tablet" to "Check with the pharmacist about $detail."
             else -> if (ta) "${patient.name}: $detail இரண்டு முறை தவறியது" to "தொடர்ந்து இரண்டு வேளை எடுக்கவில்லை. பார்க்கத் திறக்கவும்."
                 else "${patient.name} missed $detail twice" to "Two doses in a row were not taken. Open to see the week."
         }

@@ -26,7 +26,7 @@ class Repo(context: Context) {
         val fresh = db.attention().openCount(patient.id, issue, detail) == 0
         if (fresh) db.attention().insert(Attention(patientId = patient.id, patientName = patient.name, issue = issue, detail = detail, simulated = simulated))
         audit(Actor.SYSTEM, "ATTENTION_RAISED", "patient" to patient.id, "issue" to issue.name, "detail" to detail, "simulated" to simulated)
-        if (fresh && (issue == Issue.MISSED_TWICE || issue == Issue.SOS)) db.accounts().guardianFor(patient.id)?.let {
+        if (fresh && (issue == Issue.MISSED_TWICE || issue == Issue.SOS || issue == Issue.ATE_FIRST)) db.accounts().guardianFor(patient.id)?.let {
             GuardianAlert.post(app, patient, issue, detail)
             audit(Actor.SYSTEM, "GUARDIAN_ALERTED", "patient" to patient.id, "guardian" to it.id, "issue" to issue.name)
         }

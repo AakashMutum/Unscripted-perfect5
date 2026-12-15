@@ -91,7 +91,7 @@ fun GuardianHome(account: Account, auth: AuthViewModel, tamil: Boolean, setLangu
         open.forEach { a ->
             Card(edge = if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Ink.Red else Ink.Amber) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(when (a.issue) { Issue.MISSED_TWICE -> tr("Missed twice in a row", "தொடர்ந்து இரண்டு முறை தவறியது"); Issue.SOS -> tr("Pressed the help button", "உதவி பட்டன் அழுத்தப்பட்டது"); Issue.TEACH_BACK -> tr("Did not understand a picture", "படம் புரியவில்லை"); Issue.REFILL_GUARD -> tr("Tablet looks different", "மாத்திரை தோற்றம் மாறியது") }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(when (a.issue) { Issue.MISSED_TWICE -> tr("Missed twice in a row", "தொடர்ந்து இரண்டு முறை தவறியது"); Issue.SOS -> tr("Pressed the help button", "உதவி பட்டன் அழுத்தப்பட்டது"); Issue.TEACH_BACK -> tr("Did not understand a picture", "படம் புரியவில்லை"); Issue.REFILL_GUARD -> tr("Tablet looks different", "மாத்திரை தோற்றம் மாறியது"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்") }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     Tag(a.detail, if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Secondary(tr("I have checked on them", "நான் பார்த்துக்கொண்டேன்"), Modifier.fillMaxWidth()) { vm.resolve(a.id, pid) }

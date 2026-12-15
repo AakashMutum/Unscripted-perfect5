@@ -54,6 +54,7 @@ class TamilVoiceEngine(context: Context) {
     }
 
     suspend fun questionClip(): Clip = clip("question", VoiceLines.QUESTION, R.raw.ta_question, true)
+    suspend fun ateQuestionClip(): Clip = clip("ate_question", VoiceLines.ATE_QUESTION, null, false)
 
     private suspend fun clip(name: String, text: String, raw: Int?, before: Boolean): Clip = withContext(Dispatchers.IO) {
         val key = prefs.elevenKey

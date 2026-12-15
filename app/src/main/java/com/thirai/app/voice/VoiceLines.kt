@@ -5,6 +5,8 @@ import com.thirai.app.data.Meal
 /** Fixed sentences filled from the signed plan. No model ever writes a line the patient hears. */
 object VoiceLines {
     const val QUESTION = "இதை பார்த்தா, என்ன பண்ணுவீங்க?"
+    /** Asked before the dose card: has the patient eaten? */
+    const val ATE_QUESTION = "சாப்பிட்டீங்களா?"
     private const val BEFORE = "இந்த %sமாத்திரை எடுத்துக்கோங்க, அப்புறம் சாப்பிடுங்க."
     private const val AFTER = "சாப்பிட்டு முடிஞ்சதும், அப்புறம் இந்த %sமாத்திரை எடுத்துக்கோங்க."
     /** A single tablet uses the plain sentence. Any other count is said aloud, because the picture alone is easy to miss. */
