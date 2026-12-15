@@ -1,5 +1,6 @@
 package com.thirai.app.counter
 
+import com.thirai.app.lang.trIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -100,12 +101,6 @@ val LocalLang = compositionLocalOf { "en" }
 @Composable
 fun tr(en: String, ta: String): String = trIn(LocalLang.current, en, ta)
 
-/** English and Tamil are written inline; every other language comes from its file in assets/lang, falling back to English. */
-fun trIn(lang: String, en: String, ta: String): String = when (lang) {
-    "en" -> en
-    "ta" -> ta
-    else -> com.thirai.app.lang.Languages.find(lang)?.translate(en) ?: en
-}
 
 @Composable
 fun ThiraiTheme(lang: String, content: @Composable () -> Unit) {

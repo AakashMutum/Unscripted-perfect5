@@ -29,9 +29,12 @@ data class Language(
 ) {
     private val placeholder = Regex("""\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*""")
 
-    /** Template keys compiled once: the English text becomes a pattern, each placeholder a captured value. */
+    /**
+     * Template keys compiled once: the English text becomes a pattern, each placeholder a captured value.
+     * The most specific key is tried first, so "Refill in $left days" wins over the bare "$it days".
+     */
     private val templates: List<Triple<Regex, List<String>, String>> by lazy {
-        ui.filterKeys { placeholder.containsMatchIn(it) }.map { (en, out) ->
+        ui.filterKeys { placeholder.containsMatchIn(it) }.entries.sortedByDescending { placeholder.replace(it.key, "").length }.map { (en, out) ->
             val names = placeholder.findAll(en).map { it.value }.toList()
             val pattern = placeholder.split(en).joinToString("(.*?)") { Regex.escape(it) }
             Triple(Regex("^$pattern$", RegexOption.DOT_MATCHES_ALL), names, out)

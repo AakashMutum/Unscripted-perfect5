@@ -9,9 +9,9 @@ import android.content.Intent
 import android.util.Log
 import com.thirai.app.R
 import com.thirai.app.counter.MainActivity
-import com.thirai.app.counter.trIn
 import com.thirai.app.data.Issue
 import com.thirai.app.data.Patient
+import com.thirai.app.lang.trIn
 import com.thirai.app.thirai
 
 /**
