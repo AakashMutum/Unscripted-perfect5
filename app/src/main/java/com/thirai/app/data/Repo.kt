@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.thirai.app.alarm.GuardianAlert
+import com.thirai.app.alarm.GuardianSms
 import com.thirai.app.thirai
 import org.json.JSONObject
 import java.io.File
@@ -26,9 +27,16 @@ class Repo(context: Context) {
         val fresh = db.attention().openCount(patient.id, issue, detail) == 0
         if (fresh) db.attention().insert(Attention(patientId = patient.id, patientName = patient.name, issue = issue, detail = detail, simulated = simulated))
         audit(Actor.SYSTEM, "ATTENTION_RAISED", "patient" to patient.id, "issue" to issue.name, "detail" to detail, "simulated" to simulated)
-        if (fresh && (issue == Issue.MISSED_TWICE || issue == Issue.SOS || issue == Issue.ATE_FIRST)) db.accounts().guardianFor(patient.id)?.let {
+        if (!fresh || issue !in GuardianAlert.ISSUES) return
+        db.accounts().guardianFor(patient.id)?.let {
             GuardianAlert.post(app, patient, issue, detail)
             audit(Actor.SYSTEM, "GUARDIAN_ALERTED", "patient" to patient.id, "guardian" to it.id, "issue" to issue.name)
+        }
+        // The caller may pass a partial patient; the number and language come from the saved one.
+        val saved = db.patients().get(patient.id) ?: patient
+        when (val r = GuardianSms.send(app, saved, issue, detail, simulated)) {
+            is GuardianSms.Result.Sent -> audit(Actor.SYSTEM, "GUARDIAN_SMS_SENT", "patient" to saved.id, "issue" to issue.name, "parts" to r.parts, "simulated" to simulated)
+            is GuardianSms.Result.Skipped -> audit(Actor.SYSTEM, "GUARDIAN_SMS_SKIPPED", "patient" to saved.id, "issue" to issue.name, "reason" to r.reason, "simulated" to simulated)
         }
     }
 

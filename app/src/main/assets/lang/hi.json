@@ -329,6 +329,16 @@
     "${patient.name} missed $detail twice": "${patient.name} ने $detail दो बार छोड़ी",
     "Two doses in a row were not taken. Open to see the week.": "लगातार दो खुराकें नहीं ली गईं। हफ़्ता देखने के लिए खोलें।",
     "Download the phone's Tamil and Hindi voices": "फ़ोन की तमिल और हिन्दी आवाज़ें डाउनलोड करें",
-    "Language the patient hears": "मरीज़ किस भाषा में सुनेंगे"
+    "Language the patient hears": "मरीज़ किस भाषा में सुनेंगे",
+    "${patient.name} is not feeling well": "${patient.name} की तबीयत ठीक नहीं है",
+    "${patient.name}'s $detail runs out soon": "${patient.name} की $detail जल्द खत्म होने वाली है",
+    "An SMS reaches the guardian's number even on a basic phone": "साधारण फ़ोन पर भी अभिभावक के नंबर पर SMS पहुँचता है",
+    "Ask the pharmacist for a refill.": "फार्मासिस्ट से दवा फिर से लें।",
+    "Medicine running out": "दवा खत्म होने वाली है",
+    "Not feeling well": "तबीयत ठीक नहीं",
+    "Refill due": "दवा फिर से लेनी है",
+    "Said so after the $detail dose. Call to check.": "$detail की खुराक के बाद बताया। फ़ोन करके पूछें।",
+    "Said they are not feeling well": "बताया कि तबीयत ठीक नहीं है",
+    "Text the guardian": "अभिभावक को SMS"
   }
 }

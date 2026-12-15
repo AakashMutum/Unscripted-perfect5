@@ -97,7 +97,7 @@ fun AttentionTab(vm: CounterViewModel) {
             Card(edge = if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Ink.Red else Ink.Amber) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(a.patientName, style = MaterialTheme.typography.titleMedium)
-                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்") },
+                    Tag(when (a.issue) { Issue.MISSED_TWICE -> tr("2 missed", "2 தவறியது"); Issue.SOS -> tr("Asked for help", "உதவி கேட்டார்"); Issue.TEACH_BACK -> tr("Not understood", "புரியவில்லை"); Issue.REFILL_GUARD -> tr("New look", "புதிய தோற்றம்"); Issue.ATE_FIRST -> tr("Ate before a before-food tablet", "சாப்பாட்டுக்கு முன் மாத்திரைக்கு முன்பே சாப்பிட்டார்"); Issue.REFILL_DUE -> tr("Refill due", "மருந்து தீரப்போகிறது"); Issue.FEELING_UNWELL -> tr("Not feeling well", "உடல்நலம் சரியில்லை") },
                         if (a.issue == Issue.SOS || a.issue == Issue.MISSED_TWICE) Tone.RED else Tone.AMBER)
                 }
                 Text("${a.detail} · ${stamp(a.createdAt)}" + if (a.simulated) " · " + tr("simulated", "மாதிரி") else "", color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
@@ -216,6 +216,7 @@ fun PhoneChecklist() {
             add(Need("Camera", "கேமரா", "Prescription, tablets and bag", "சீட்டு, மாத்திரை, பை", granted(Manifest.permission.CAMERA)) { ask.launch(arrayOf(Manifest.permission.CAMERA)) })
             add(Need("Microphone", "மைக்", "Teach-back answers", "நோயாளியின் பதில்", granted(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) })
             add(Need("Phone calls", "தொலைபேசி அழைப்பு", "The red button calls you directly", "சிவப்பு பட்டன் நேரடியாக உங்களை அழைக்க", granted(Manifest.permission.CALL_PHONE)) { ask.launch(arrayOf(Manifest.permission.CALL_PHONE)) })
+            add(Need("Text the guardian", "பாதுகாவலருக்குக் குறுஞ்செய்தி", "An SMS reaches the guardian's number even on a basic phone", "சாதாரண போனிலும் பாதுகாவலருக்குக் குறுஞ்செய்தி வரும்", granted(Manifest.permission.SEND_SMS)) { ask.launch(arrayOf(Manifest.permission.SEND_SMS)) })
         }
     }
     Card {
