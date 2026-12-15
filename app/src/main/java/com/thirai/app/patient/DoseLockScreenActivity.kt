@@ -88,6 +88,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.thirai.app.alarm.Escalation
 import com.thirai.app.lang.Languages
 import com.thirai.app.R
 import com.thirai.app.alarm.DueDose
@@ -115,6 +116,7 @@ class DoseLockScreenActivity : ComponentActivity() {
     private var opened by mutableIntStateOf(0)
     /** Doses whose "have you eaten?" has been answered. Only these show the dose card. */
     private var confirmed by mutableStateOf<Set<Long>>(emptySet())
+    private var startVolume: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,11 +129,12 @@ class DoseLockScreenActivity : ComponentActivity() {
             // Only the status bar, which shows numerals. Hiding the navigation bar too makes Android cover the card with its own written tip.
             hide(WindowInsetsCompat.Type.statusBars())
         }
-        ensureAudible()
+        startVolume = runCatching { getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) }.getOrNull()
+        escalate(0)
         setContent {
             val first = queue.firstOrNull()
             if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem), Languages.get(first.patient.language)) { meal(first, it) } }
-            else if (first != null) DoseCard(first, queue, opened, onTaken = { taken(first) }, onSos = { sos(first) })
+            else if (first != null) DoseCard(first, queue, opened, onRound = ::escalate, onTaken = { taken(first) }, onSos = { sos(first) })
             else Box(Modifier.fillMaxSize().background(Color.Black))
         }
         reload()
@@ -143,6 +146,12 @@ class DoseLockScreenActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); thirai.scheduler.dismissBanner() }
 
     override fun onStop() { super.onStop(); thirai.voice.stop() }
+
+    /** The card leaves the alarm volume as it found it. */
+    override fun onDestroy() {
+        startVolume?.let { v -> runCatching { getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, v, 0) } }
+        super.onDestroy()
+    }
 
     private fun updateQueue(q: List<DueDose>) { queue = q; confirmed = confirmed intersect q.map { it.log.id }.toSet() }
 
@@ -197,16 +206,20 @@ class DoseLockScreenActivity : ComponentActivity() {
         v.vibrate(VibrationEffect.createWaveform(timings, strength, -1))
     }
 
-    /** A dose nobody hears is a missed dose: lift the alarm stream if it has been turned right down. */
-    private fun ensureAudible() = runCatching {
-        val am = getSystemService(AudioManager::class.java)
-        val top = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-        if (am.getStreamVolume(AudioManager.STREAM_ALARM) < top * 0.4) am.setStreamVolume(AudioManager.STREAM_ALARM, (top * 0.65).toInt(), 0)
+    /** A dose nobody hears is a missed dose: each unanswered round lifts the alarm stream a step and buzzes longer. */
+    private fun escalate(round: Int) {
+        val level = Escalation.level(round)
+        runCatching {
+            val am = getSystemService(AudioManager::class.java)
+            val top = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            am.setStreamVolume(AudioManager.STREAM_ALARM, Escalation.volumeIndex(level, am.getStreamVolume(AudioManager.STREAM_ALARM), top), 0)
+        }
+        if (round > 0) runCatching { buzz(longArrayOf(0, level.vibrateMs), intArrayOf(0, 255)) }
     }
 }
 
 @Composable
-private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onTaken: () -> Unit, onSos: () -> Unit) {
+private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onRound: (Int) -> Unit, onTaken: () -> Unit, onSos: () -> Unit) {
     val app = androidx.compose.ui.platform.LocalContext.current.thirai
     val scope = rememberCoroutineScope()
     var strip by remember(d.dose.strip) { mutableStateOf<Bitmap?>(null) }
@@ -228,8 +241,24 @@ private fun DoseCard(d: DueDose, queue: List<DueDose>, opened: Int, onTaken: () 
     LaunchedEffect(d.log.id, opened) {
         app.voice.play(app.voice.chime(totem), alarm = true)
         speak()
-        // A patient who struggled at the counter hears the line again and again until the tick.
-        if (d.dose.teachBack == TeachBack.VOICE_LED) while (!ticked) { delay(5000); if (!ticked && !talking) speak() }
+        // Unanswered, the card rings again every round, louder each time. A patient who struggled at the counter
+        // also hears the line again and again in between, until the tick.
+        var round = 0
+        var lastRing = System.currentTimeMillis()
+        var lastLine = lastRing
+        while (!ticked) {
+            delay(1000)
+            if (ticked || talking) continue
+            val now = System.currentTimeMillis()
+            if (now - lastRing >= Escalation.ROUND_MS) {
+                round++; onRound(round)
+                app.voice.play(app.voice.chime(totem), alarm = true)
+                if (!ticked) speak()
+                lastRing = System.currentTimeMillis(); lastLine = lastRing
+            } else if (d.dose.teachBack == TeachBack.VOICE_LED && now - lastLine >= 5000) {
+                speak(); lastLine = System.currentTimeMillis()
+            }
+        }
     }
 
     val turn by animateFloatAsState(if (flipped) 180f else 0f, tween(520), label = "flip")
