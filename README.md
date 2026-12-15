@@ -12,6 +12,8 @@ The prescription becomes the lock screen. A native Android app (Kotlin, Compose,
 
 > More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
 
+Screenshots: [`docs/screenshots/`](docs/screenshots/) (`01_login.png`, `02_counter.png`, `03_upload.png`, `04_check.png`, `05_guardian_home.png`, `06_dose_card.png`; to be taken on the demo phone).
+
 ## Who uses it
 
 | Role | Signs in | Can do |
