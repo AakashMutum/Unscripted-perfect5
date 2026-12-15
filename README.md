@@ -26,7 +26,7 @@ The picture on the lock screen is built from a photo of the patient's real table
 
 Left to right: the welcome screen, the pharmacist's capture screen, the patient preview with the phone checklist, and the guardian's home.
 
-> More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
+> More: [Pitch deck](docs/THIRAI_Idea_Submission.pptx), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ADDING_A_LANGUAGE.md`](docs/ADDING_A_LANGUAGE.md), [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md), [`docs/AI_JUDGE_GUIDE.md`](docs/AI_JUDGE_GUIDE.md), [`docs/JUDGE_ACCEPTANCE_TESTS.md`](docs/JUDGE_ACCEPTANCE_TESTS.md), [`docs/WHAT_TO_LOOK_FOR.md`](docs/WHAT_TO_LOOK_FOR.md), [`NOVELTY.md`](NOVELTY.md), [`MODEL_CARD.md`](MODEL_CARD.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [Verified and not covered](#verified-and-not-covered).
 
 ## Who uses it
 

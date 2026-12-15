@@ -6,6 +6,7 @@
 | Author | Aakash Singh Mutum |
 | Track | Unscripted Healthtech Buildathon 2026, Track 02: Care for Patients Who Can't Read |
 | Repository | https://github.com/AakashMutum/Unscripted-perfect5 |
+| Pitch deck | [`docs/THIRAI_Idea_Submission.pptx`](docs/THIRAI_Idea_Submission.pptx) |
 | Licence | MIT ([`LICENSE`](LICENSE)) |
 | Platform | Native Android (Kotlin, Compose, Room), minSdk 26, one phone, no server |
 
