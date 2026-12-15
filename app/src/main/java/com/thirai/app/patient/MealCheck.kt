@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.thirai.app.lang.Language
 import com.thirai.app.imaging.Totem
 import com.thirai.app.thirai
 import kotlinx.coroutines.delay
@@ -30,12 +31,12 @@ import kotlinx.coroutines.delay
  * A full plate means yes, an empty plate means not yet.
  */
 @Composable
-fun MealCheck(totem: Totem, onAnswer: (MealAnswer) -> Unit) {
+fun MealCheck(totem: Totem, lang: Language, onAnswer: (MealAnswer) -> Unit) {
     val app = LocalContext.current.thirai
     var answered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         app.voice.play(app.voice.chime(totem), alarm = true)
-        val q = app.voice.ateQuestionClip().path
+        val q = app.voice.ateQuestionClip(lang).path
         while (!answered) { app.voice.play(q, alarm = true); delay(6000) }
     }
     fun answer(a: MealAnswer) { if (!answered) { answered = true; app.voice.stop(); onAnswer(a) } }

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.thirai.app.lang.Languages
 import com.thirai.app.R
 import com.thirai.app.data.Freq
 import com.thirai.app.data.Meal
@@ -100,6 +102,7 @@ fun CounterTab(vm: CounterViewModel) = Column(Modifier.fillMaxSize()) {
 
 // ---- 1. Capture --------------------------------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CaptureStep(vm: CounterViewModel) {
     val d = vm.draft
@@ -110,6 +113,12 @@ private fun CaptureStep(vm: CounterViewModel) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Totem.entries.forEachIndexed { i, t ->
                 Box(Modifier.clip(CircleShape).clickable(onClickLabel = t.en) { vm.setPatient(totem = i) }.then(if (d.totem == i) Modifier.border(3.dp, Ink.Text, CircleShape) else Modifier).padding(5.dp)) { TotemIcon(t, 42.dp) }
+            }
+        }
+        Text(tr("Language the patient hears", "நோயாளி கேட்கும் மொழி"), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Languages.all().forEach { l ->
+                FilterChip(d.language == l.code, { vm.setPatient(language = l.code) }, { Text("${l.nativeName} · ${l.englishName}") })
             }
         }
     }

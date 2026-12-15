@@ -265,7 +265,7 @@ private fun SetupRest(vm: CounterViewModel, context: android.content.Context) {
             Section(tr("Photos and voice", "படங்கள் மற்றும் குரல்"))
             Text(if (vm.hasGemini) tr("Prescription, bag and scene photos are sent to Google's Gemini to be read.", "சீட்டு, பை, காட்சிப் படங்கள் படிப்பதற்காக Google Gemini-க்கு அனுப்பப்படும்.")
                 else tr("Photos stay on this phone. Medicines are entered by hand.", "படங்கள் இந்த போனிலேயே இருக்கும். மருந்துகளைக் கையால் சேர்க்கவும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
-            Secondary(tr("Download the phone's Tamil voice", "போனின் தமிழ்க் குரலைப் பதிவிறக்கு"), Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) } }
+            Secondary(tr("Download the phone's Tamil and Hindi voices", "போனின் தமிழ், இந்திக் குரல்களைப் பதிவிறக்கு"), Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) } }
         }
         Text(tr("THIRAI is a prototype. The drug list must be reviewed by a registered pharmacist before real use. While a dose is due it replaces this phone's lock-screen wallpaper.", "THIRAI ஒரு முன்மாதிரி. உண்மையான பயன்பாட்டுக்கு முன் மருந்துப் பட்டியலைப் பதிவுபெற்ற மருந்தாளர் சரிபார்க்க வேண்டும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
 }

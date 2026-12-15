@@ -88,6 +88,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.thirai.app.lang.Languages
 import com.thirai.app.R
 import com.thirai.app.alarm.DueDose
 import com.thirai.app.data.Actor
@@ -129,7 +130,7 @@ class DoseLockScreenActivity : ComponentActivity() {
         ensureAudible()
         setContent {
             val first = queue.firstOrNull()
-            if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem)) { meal(first, it) } }
+            if (first != null && first.log.id !in confirmed) androidx.compose.runtime.key(first.log.id) { MealCheck(Totem.of(first.patient.totem), Languages.get(first.patient.language)) { meal(first, it) } }
             else if (first != null) DoseCard(first, queue, opened, onTaken = { taken(first) }, onSos = { sos(first) })
             else Box(Modifier.fillMaxSize().background(Color.Black))
         }
@@ -262,7 +263,7 @@ private fun Front(
     val k = max(w / Layout.W, h / Layout.H)
     val ox = (w - Layout.W * k) / 2; val oy = (h - Layout.H * k) / 2
     val image = remember(strip) { strip?.asImageBitmap() }
-    Canvas(Modifier.fillMaxSize().semantics { contentDescription = VoiceLines.dose(d.dose.meal, d.dose.doseCount) }) {
+    Canvas(Modifier.fillMaxSize().semantics { contentDescription = VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) }) {
         if (image != null) drawImage(image, dstOffset = IntOffset(ox.toInt(), oy.toInt()), dstSize = IntSize((Layout.W * k).toInt(), (Layout.H * k).toInt()))
         val pill = Layout.pillPanel(d.dose.meal); val meal = Layout.mealPanel(d.dose.meal)
         if (part != null) {
@@ -334,7 +335,7 @@ private fun XRay(d: DueDose, modifier: Modifier) {
         Fact("Signed plan", "${d.dose.doseCount} tablet · ${d.dose.slot} · ${d.dose.meal} · ${d.dose.freq} · ${d.dose.durationDays} days\nSticker: ${d.dose.badge.en}")
         Fact("Blind Mirror Check", (if (d.dose.mirrorReport.isBlank()) "Match on every field" else d.dose.mirrorReport) + "\nReader: ${d.dose.mirrorEngine}")
         Fact("Teach-back", if (d.dose.teachBack == TeachBack.VOICE_LED) "Not passed. The voice repeats until the tick." else "Passed at the counter")
-        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount) + "\nFixed sentence, not written by a model")
+        Fact("Voice line", VoiceLines.dose(d.dose.meal, d.dose.doseCount, Languages.get(d.patient.language)) + "\n${Languages.get(d.patient.language).englishName}. Fixed sentence, not written by a model")
         Fact("Alarm", "Card opened ${lag} ms after the dose time" + if (d.log.simulated) "\nStage trigger" else "")
         Text("Tap with three fingers to turn back", color = Color(0xFFB9D2C3), fontSize = 15.sp)
     }

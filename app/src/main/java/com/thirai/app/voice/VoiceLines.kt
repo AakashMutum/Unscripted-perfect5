@@ -1,31 +1,32 @@
 package com.thirai.app.voice
 
 import com.thirai.app.data.Meal
+import com.thirai.app.lang.Language
+import com.thirai.app.lang.Languages
 
-/** Fixed sentences filled from the signed plan. No model ever writes a line the patient hears. */
+/**
+ * Fixed sentences filled from the signed plan, in the patient's language. No model ever writes a line the patient hears.
+ * The sentences live in assets/lang; Tamil is the default because it is the language the app was first built for.
+ */
 object VoiceLines {
-    const val QUESTION = "இதை பார்த்தா, என்ன பண்ணுவீங்க?"
-    /** Asked before the dose card: has the patient eaten? */
-    const val ATE_QUESTION = "சாப்பிட்டீங்களா?"
-    private const val BEFORE = "இந்த %sமாத்திரை எடுத்துக்கோங்க, அப்புறம் சாப்பிடுங்க."
-    private const val AFTER = "சாப்பிட்டு முடிஞ்சதும், அப்புறம் இந்த %sமாத்திரை எடுத்துக்கோங்க."
-    /** A single tablet uses the plain sentence. Any other count is said aloud, because the picture alone is easy to miss. */
-    private val COUNT_WORD = mapOf(0.5f to "பாதி ", 1f to "", 1.5f to "ஒன்றரை ", 2f to "ரெண்டு ")
-
-    fun dose(meal: Meal, count: Float): String {
-        val word = requireNotNull(COUNT_WORD[count]) { "No voice line for count $count" }
-        return (if (meal == Meal.BEFORE_FOOD) BEFORE else AFTER).format(word)
+    fun dose(meal: Meal, count: Float, lang: Language = Languages.tamil): String {
+        val word = requireNotNull(lang.countWords[count]) { "No voice line for count $count in ${lang.code}" }
+        return (if (meal == Meal.BEFORE_FOOD) lang.before else lang.after).format(word)
     }
 
-    /** Recovers (meal, count) from a sentence; null unless it is exactly one of the approved lines. */
-    fun parse(line: String): Pair<Meal, Float>? {
-        for (m in Meal.entries) for (c in COUNT_WORD.keys) if (dose(m, c) == line.trim()) return m to c
+    /**
+     * Recovers (meal, count) from a sentence; null unless it is exactly one of the approved lines.
+     * With no [lang], every loaded language is tried, so a check that only has the sentence still works.
+     */
+    fun parse(line: String, lang: Language? = null): Pair<Meal, Float>? {
+        val langs = if (lang != null) listOf(lang) else Languages.all()
+        for (l in langs) for (m in Meal.entries) for (c in l.countWords.keys) if (dose(m, c, l) == line.trim()) return m to c
         return null
     }
 
     enum class Part { PILL, ARROW, MEAL }
 
-    /** Which part of the picture the voice is talking about at this point of the clip. */
+    /** Which part of the picture the voice is talking about at this point of the clip. Both languages say the first action first. */
     fun partAt(meal: Meal, progress: Float): Part = if (meal == Meal.BEFORE_FOOD) when {
         progress < 0.57f -> Part.PILL
         progress < 0.76f -> Part.ARROW
