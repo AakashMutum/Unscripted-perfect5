@@ -1,5 +1,7 @@
 package com.thirai.app.counter
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -104,7 +106,6 @@ private fun CaptureStep(vm: CounterViewModel) {
     Card {
         Section(tr("Patient", "நோயாளி"))
         OutlinedTextField(d.name, { vm.setPatient(name = it) }, Modifier.fillMaxWidth(), label = { Text(tr("Name", "பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
-        OutlinedTextField(d.familyPhone, { vm.setPatient(phone = it) }, Modifier.fillMaxWidth(), label = { Text(tr("Family phone (optional)", "குடும்பத் தொலைபேசி (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
         Text(tr("Kutumbam totem: this person's own border and chime on the shared phone", "குடும்பச் சின்னம்: பகிர்ந்த போனில் இவருக்கான எல்லையும் ஒலியும்"), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Totem.entries.forEachIndexed { i, t ->
@@ -113,9 +114,23 @@ private fun CaptureStep(vm: CounterViewModel) {
         }
     }
     Card {
+        Section(tr("Guardian", "பாதுகாவலர்"))
+        Text(tr("The guardian gets their own PIN at Send and sees the plan, the week and alerts. The patient does nothing but take the dose.", "அனுப்பும்போது பாதுகாவலர் தனக்கான PIN அமைப்பார்; திட்டம், வாரம், எச்சரிக்கைகளைப் பார்ப்பார்."), color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)
+        OutlinedTextField(d.guardianName, { vm.setPatient(guardian = it) }, Modifier.fillMaxWidth(), label = { Text(tr("Guardian's name", "பாதுகாவலர் பெயர்")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+        OutlinedTextField(d.familyPhone, { vm.setPatient(phone = it) }, Modifier.fillMaxWidth(), label = { Text(tr("Guardian's phone (optional)", "பாதுகாவலர் தொலைபேசி (விருப்பம்)")) }, singleLine = true, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+    }
+    Card {
         Section(tr("Prescription", "மருந்துச் சீட்டு"))
         if (d.rx != null) Image(BitmapPainter(d.rx.asImageBitmap()), null, Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF1EDE5)), contentScale = ContentScale.Fit)
         Primary(if (d.rx == null) tr("Photograph prescription", "சீட்டைப் படமெடு") else tr("Take it again", "மீண்டும் எடு"), Modifier.fillMaxWidth(), painterResource(R.drawable.ic_camera)) { vm.capture = Capture.Rx }
+        val upload = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.upload(uri) }
+        Secondary(tr("Upload a file (photo, .xlsx, .csv)", "கோப்பைப் பதிவேற்று (படம், .xlsx, .csv)"), Modifier.fillMaxWidth(), painterResource(R.drawable.ic_image)) {
+            upload.launch(arrayOf("image/*", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/csv", "text/comma-separated-values", "application/csv", "text/plain"))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Secondary(tr("Share template .xlsx", "மாதிரி .xlsx"), Modifier.weight(1f), rememberVectorPainter(Icons.Default.Share)) { vm.shareTemplate(csv = false) }
+            Secondary(tr("Share template .csv", "மாதிரி .csv"), Modifier.weight(1f), rememberVectorPainter(Icons.Default.Share)) { vm.shareTemplate(csv = true) }
+        }
         if (d.rx != null && vm.hasGemini) Secondary(tr("Read this photo with Gemini", "Gemini மூலம் படி"), Modifier.fillMaxWidth()) { vm.readRx() }
         Secondary(tr("Add a medicine by hand", "கையால் மருந்து சேர்"), Modifier.fillMaxWidth(), rememberVectorPainter(Icons.Default.Add)) { vm.addByHand() }
         if (!vm.hasGemini) Text(tr("Keep the photo for reference, then add each medicine by hand.", "படத்தை வைத்துக்கொண்டு, ஒவ்வொரு மருந்தையும் கையால் சேர்க்கவும்."), color = Ink.Muted, style = MaterialTheme.typography.bodySmall)
@@ -139,6 +154,7 @@ private fun CheckStep(vm: CounterViewModel) {
     }
     Text(when (d.source) {
         RxSource.GEMINI -> tr("Read twice by Gemini. Anything unsure is marked.", "Gemini இரண்டு முறை படித்தது. உறுதியில்லாதவை குறிக்கப்பட்டுள்ளன.")
+        RxSource.SHEET -> tr("Read from the uploaded spreadsheet. Blank cells are amber, unreadable cells are red. Check every line.", "பதிவேற்றிய அட்டவணையில் இருந்து படித்தது. காலி கட்டம் மஞ்சள், படிக்க முடியாதது சிவப்பு. ஒவ்வொரு வரியையும் சரிபார்க்கவும்.")
         RxSource.DEMO -> tr("Demo plan: recorded reads, drawn tablets. The checks are live.", "டெமோ திட்டம்: பதிவு செய்த வாசிப்பு, வரைந்த மாத்திரைகள். சோதனைகள் நேரடி.")
         else -> tr("Entered by hand.", "கையால் எழுதப்பட்டது.")
     }, color = Ink.Muted, style = MaterialTheme.typography.bodyMedium)

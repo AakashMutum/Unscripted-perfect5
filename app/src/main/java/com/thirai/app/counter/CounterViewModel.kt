@@ -31,6 +31,7 @@ import com.thirai.app.safety.DrugStatus
 import com.thirai.app.safety.PlanLine
 import com.thirai.app.safety.Times
 import com.thirai.app.safety.SafetyEngine
+import com.thirai.app.safety.SheetReader
 import com.thirai.app.safety.Severity
 import com.thirai.app.thirai
 import com.thirai.app.voice.Grade
@@ -43,10 +44,12 @@ import java.io.File
 
 enum class Tab { COUNTER, ATTENTION, AUDIT, SETUP }
 enum class Step { CAPTURE, CHECK, PROVE }
-enum class RxSource { NONE, GEMINI, DEMO, HAND }
+enum class RxSource { NONE, GEMINI, DEMO, HAND, SHEET }
+data class GuardianSetup(val patientId: Long, val name: String, val phone: String)
 
 data class Draft(
     val patientId: Long = 0, val name: String = "", val totem: Int = 0, val familyPhone: String = "", val isDemo: Boolean = false,
+    val guardianName: String = "",
     val rx: Bitmap? = null, val source: RxSource = RxSource.NONE, val lines: List<PlanLine> = emptyList(), val bag: Bitmap? = null,
     val startedAt: Long? = null
 )
@@ -87,6 +90,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     var planted by mutableStateOf<Message?>(null); private set
     var sent by mutableStateOf<Sent?>(null)
     var fireCountdown by mutableStateOf<Long?>(null)
+    var guardianSetup by mutableStateOf<GuardianSetup?>(null)
     private var mirrorJob: Job? = null
 
     fun setLanguage(ta: Boolean) { tamil = ta; app.prefs.tamil = ta }
@@ -110,10 +114,10 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
 
     // ---- Patient and prescription ------------------------------------------------------------------------------
 
-    fun setPatient(name: String = draft.name, totem: Int = draft.totem, phone: String = draft.familyPhone) {
+    fun setPatient(name: String = draft.name, totem: Int = draft.totem, phone: String = draft.familyPhone, guardian: String = draft.guardianName) {
         touch()
         val redraw = totem != draft.totem
-        draft = draft.copy(name = name, totem = totem, familyPhone = phone)
+        draft = draft.copy(name = name, totem = totem, familyPhone = phone, guardianName = guardian)
         if (redraw) { setLines { it.map { l -> l.copy(strip = "", mirrorOk = null) } }; refresh() }
     }
 
@@ -135,6 +139,30 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
             if (lines.isEmpty()) message = Message("No medicines were found in this photo. Take it again, closer and flat.", "புகைப்படத்தில் மருந்துகள் இல்லை. அருகில் நேராக மீண்டும் எடுக்கவும்.", true)
             else { draft = draft.copy(lines = lines, source = RxSource.GEMINI); step = Step.CHECK }
         }
+    }
+
+    /** "Upload a file": a picture goes the photo way; a spreadsheet becomes reads that go through the same merge and flags. */
+    fun upload(uri: android.net.Uri) = viewModelScope.launch {
+        touch()
+        val cr = app.contentResolver
+        val name = cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }.orEmpty()
+        val type = cr.getType(uri).orEmpty()
+        if (type.startsWith("image/")) { loadUri(app, uri)?.let { rxPhoto(it) } ?: run { message = Message("This picture could not be opened.", "இந்தப் படத்தைத் திறக்க முடியவில்லை.", true) }; return@launch }
+        val sheetName = if (name.lowercase().endsWith(".csv") || type.contains("csv")) name.ifBlank { "upload.csv" }.let { if (it.lowercase().endsWith(".csv")) it else "$it.csv" } else name.ifBlank { "upload.xlsx" }
+        val rows = runCatching {
+            val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { cr.openInputStream(uri)!!.use { it.readBytes() } }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SheetReader.read(sheetName, bytes) }
+        }.getOrNull()
+        if (rows.isNullOrEmpty()) { message = Message("No medicines found. Use the template: a Medicine column and one row per medicine.", "மருந்துகள் இல்லை. மாதிரிக் கோப்பைப் பயன்படுத்தவும்.", true); return@launch }
+        draft = draft.copy(lines = DualRead.merge(rows, rows, app.catalog), source = RxSource.SHEET, rx = null)
+        repo.audit(Actor.PHARMACIST, "RX_SHEET_READ", "file" to name, "rows" to rows.size)
+        step = Step.CHECK
+        refresh()
+    }
+
+    fun shareTemplate(csv: Boolean) {
+        val file = if (csv) "prescription_template.csv" else "prescription_template.xlsx"
+        share("thirai-$file", if (csv) "text/csv" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") { f -> app.assets.open(file).use { i -> f.outputStream().use { i.copyTo(it) } } }
     }
 
     fun addByHand() {
@@ -338,7 +366,8 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
                 badge = d.badge, previousLook = d.lookSignature, look = if (keepPhotos) d.lookSignature else "", pillPhoto = if (keepPhotos) d.pillPhoto else "", strip = if (keepPhotos) d.strip else "", teachBack = d.teachBack.takeIf { it == TeachBack.PASSED } ?: TeachBack.NOT_DONE)
         }
         sent = null; planted = null
-        draft = Draft(p.id, p.name, p.totem, p.familyPhone, p.isDemo, null, if (p.isDemo) RxSource.DEMO else RxSource.HAND, lines, null, System.currentTimeMillis())
+        val guardian = repo.db.accounts().guardianFor(p.id)?.name.orEmpty()
+        draft = Draft(p.id, p.name, p.totem, p.familyPhone, p.isDemo, guardian, null, if (p.isDemo) RxSource.DEMO else RxSource.HAND, lines, null, System.currentTimeMillis())
         tab = Tab.COUNTER; step = Step.CHECK
         refresh()
     }
@@ -390,6 +419,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
     fun blockers(): List<Blocker> = buildList {
         val d = draft
         if (d.name.isBlank()) add(Blocker(Step.CAPTURE, "Enter the patient's name", "நோயாளியின் பெயரை எழுதவும்"))
+        if (d.guardianName.isBlank()) add(Blocker(Step.CAPTURE, "Enter the guardian's name", "பாதுகாவலர் பெயரை எழுதவும்"))
         if (d.lines.isEmpty()) add(Blocker(Step.CAPTURE, "Photograph the prescription", "மருந்துச் சீட்டைப் படமெடுக்கவும்", Act.RX))
         alerts().forEach { add(Blocker(Step.CHECK, if (it.severity == Severity.RED) "Fix the red safety alert" else "Tick the amber warning", if (it.severity == Severity.RED) "சிவப்பு எச்சரிக்கையைச் சரிசெய்யவும்" else "தொகுதி எண்ணைச் சரிபார்க்கவும்")) }
         for (l in d.lines) {
@@ -413,11 +443,29 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         val d = draft
         val seconds = ((System.currentTimeMillis() - (d.startedAt ?: System.currentTimeMillis())) / 1000).toInt()
         work("Saving pictures, voice and alarms", "படங்கள், குரல், அலாரம் சேமிக்கிறது") {
-            app.ops.send(Patient(id = d.patientId, name = d.name.trim(), totem = d.totem, familyPhone = d.familyPhone, isDemo = d.isDemo), d.lines, seconds)
+            val pid = app.ops.send(Patient(id = d.patientId, name = d.name.trim(), totem = d.totem, familyPhone = d.familyPhone, isDemo = d.isDemo), d.lines, seconds)
             repo.db.attention().resolveAll(0, Issue.REFILL_GUARD, System.currentTimeMillis())
+            val g = repo.db.accounts().guardianFor(pid)
+            if (g == null) guardianSetup = GuardianSetup(pid, d.guardianName.trim(), d.familyPhone.trim())
+            else repo.db.accounts().update(g.copy(name = d.guardianName.trim(), phone = d.familyPhone.trim()))
             val done = Sent(d.name, seconds, d.lines.count { it.teachBack == TeachBack.VOICE_LED })
             reset(); sent = done
         }
+    }
+
+    /** The guardian chose a PIN on the pharmacist's screen. The pharmacist stays signed in. */
+    fun createGuardian(pin: String) {
+        val g = guardianSetup ?: return
+        work("Saving the guardian", "பாதுகாவலரைச் சேமிக்கிறது") {
+            app.accounts.create(com.thirai.app.data.Role.GUARDIAN, g.name, g.phone, pin, g.patientId)
+            guardianSetup = null
+        }
+    }
+
+    fun skipGuardian() {
+        val g = guardianSetup ?: return
+        guardianSetup = null
+        viewModelScope.launch { repo.audit(Actor.PHARMACIST, "GUARDIAN_PIN_SKIPPED", "patient" to g.patientId) }
     }
 
     // ---- Stage controls ----------------------------------------------------------------------------------------
@@ -426,7 +474,7 @@ class CounterViewModel(application: Application) : AndroidViewModel(application)
         reset(); tab = Tab.COUNTER
         val p = seeder.patient()
         val existing = repo.db.patients().all().firstOrNull { it.isDemo }
-        draft = Draft(existing?.id ?: 0, p.name, p.totem, "", true, seeder.prescription(), RxSource.DEMO, emptyList(), null, System.currentTimeMillis())
+        draft = Draft(existing?.id ?: 0, p.name, p.totem, "", true, seeder.guardianName(), seeder.prescription(), RxSource.DEMO, emptyList(), null, System.currentTimeMillis())
         val lines = seeder.mergedPlan().map { seeder.photograph(it) }
         draft = draft.copy(lines = lines)
         step = Step.CHECK
